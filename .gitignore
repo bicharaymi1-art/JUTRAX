@@ -11,4 +11,4 @@
 *.sln
 *.user
 *.tmp
-*.bak
+*.bak*
