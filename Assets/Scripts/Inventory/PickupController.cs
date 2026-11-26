@@ -62,13 +62,4 @@ public class PickupController : MonoBehaviour
         Destroy(gameObject);
         return true;
     }
-
-    private void OnTriggerEnter(Collider other)
-    {
-        InventoryController inventory =
-            other.GetComponentInParent<InventoryController>();
-
-        if (inventory != null)
-            TryCollect(inventory);
-    }
 }
