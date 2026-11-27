@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
+[DisallowMultipleComponent]
 public class MobileActionButton : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
@@ -9,7 +10,8 @@ public class MobileActionButton : MonoBehaviour,
     public enum ActionType
     {
         Fire, Sprint, Crouch, Jump, Reload,
-        NextWeapon, PreviousWeapon, Pickup, SwitchCamera
+        NextWeapon, PreviousWeapon, Pickup, SwitchCamera,
+        Prone
     }
 
     [SerializeField] private ActionType action;
@@ -19,20 +21,35 @@ public class MobileActionButton : MonoBehaviour,
     [SerializeField] private CameraController cameraController;
 
     private bool isPressed;
+    private bool hasActivePointer;
+    private int activePointerId;
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (isPressed)
+        if (hasActivePointer)
             return;
 
+        hasActivePointer = true;
+        activePointerId = eventData.pointerId;
         isPressed = true;
 
         switch (action)
         {
             case ActionType.Fire:
+                break;
+
             case ActionType.Sprint:
-            case ActionType.Crouch:
                 UpdateHeldAction(true);
+                break;
+
+            case ActionType.Crouch:
+                if (playerController != null)
+                    playerController.ToggleCrouch();
+                break;
+
+            case ActionType.Prone:
+                if (playerController != null)
+                    playerController.ToggleProne();
                 break;
 
             case ActionType.Jump:
@@ -80,34 +97,55 @@ public class MobileActionButton : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (!hasActivePointer ||
+            eventData.pointerId != activePointerId)
+            return;
+
         ReleaseAction();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
+        if (!hasActivePointer ||
+            eventData.pointerId != activePointerId)
+            return;
+
         ReleaseAction();
     }
 
     private void UpdateHeldAction(bool active)
     {
-        if (action == ActionType.Sprint && playerController != null)
+        if (action == ActionType.Sprint &&
+            playerController != null)
+        {
             playerController.SetSprint(active);
-
-        if (action == ActionType.Crouch && playerController != null)
-            playerController.SetCrouch(active);
+        }
     }
 
     private void ReleaseAction()
     {
-        if (!isPressed)
+        if (!hasActivePointer && !isPressed)
             return;
 
         isPressed = false;
+        hasActivePointer = false;
         UpdateHeldAction(false);
     }
 
     private void OnDisable()
     {
         ReleaseAction();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
+            ReleaseAction();
+    }
+
+    private void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused)
+            ReleaseAction();
     }
 }
