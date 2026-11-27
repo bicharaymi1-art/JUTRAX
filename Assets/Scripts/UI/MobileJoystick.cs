@@ -13,6 +13,8 @@ public class MobileJoystick : MonoBehaviour,
     [SerializeField, Range(0.1f, 1f)] private float handleRange = 0.8f;
 
     private Vector2 inputVector;
+    private int activePointerId;
+    private bool hasActivePointer;
 
     private void Awake()
     {
@@ -24,11 +26,21 @@ public class MobileJoystick : MonoBehaviour,
 
     public void OnPointerDown(PointerEventData eventData)
     {
+        if (hasActivePointer)
+            return;
+
+        activePointerId = eventData.pointerId;
+        hasActivePointer = true;
+
         OnDrag(eventData);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
+        if (!hasActivePointer ||
+            eventData.pointerId != activePointerId)
+            return;
+
         if (joystickArea == null || playerController == null)
             return;
 
@@ -41,6 +53,7 @@ public class MobileJoystick : MonoBehaviour,
 
         Vector2 center = joystickArea.rect.center;
         Vector2 offset = localPoint - center;
+
         float radius = Mathf.Min(
             joystickArea.rect.width,
             joystickArea.rect.height) * 0.5f;
@@ -58,11 +71,16 @@ public class MobileJoystick : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        if (!hasActivePointer ||
+            eventData.pointerId != activePointerId)
+            return;
+
         ResetJoystick();
     }
 
     private void ResetJoystick()
     {
+        hasActivePointer = false;
         inputVector = Vector2.zero;
 
         if (playerController != null)
@@ -75,5 +93,17 @@ public class MobileJoystick : MonoBehaviour,
     private void OnDisable()
     {
         ResetJoystick();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
+            ResetJoystick();
+    }
+
+    private void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused)
+            ResetJoystick();
     }
 }
