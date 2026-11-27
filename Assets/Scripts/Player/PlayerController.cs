@@ -3,32 +3,64 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
+    private enum MovementPosture
+    {
+        Standing,
+        Crouching,
+        Prone
+    }
+
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 4f;
     [SerializeField] private float sprintSpeed = 7f;
     [SerializeField] private float crouchSpeed = 2f;
+    [SerializeField] private float proneSpeed = 1f;
 
     [Header("Jump and Gravity")]
     [SerializeField] private float jumpHeight = 1.5f;
     [SerializeField] private float gravity = -20f;
 
-    [Header("Crouch")]
+    [Header("Postures")]
     [SerializeField] private float standingHeight = 2f;
-    [SerializeField] private float crouchingHeight = 1f;
+    [SerializeField] private float crouchingHeight = 1.3f;
+    [SerializeField] private float proneHeight = 1f;
+    [SerializeField] private float postureTransitionSpeed = 10f;
 
     private CharacterController controller;
     private Vector2 moveInput;
     private Vector3 verticalVelocity;
+    private Vector3 standingCenter;
 
     private bool isSprinting;
-    private bool isCrouching;
     private bool jumpRequested;
 
-    public bool IsGrounded => controller != null && controller.isGrounded;
+    private MovementPosture posture = MovementPosture.Standing;
+
+    public bool IsGrounded =>
+        controller != null && controller.isGrounded;
+
+    public bool IsCrouching =>
+        posture == MovementPosture.Crouching;
+
+    public bool IsProne =>
+        posture == MovementPosture.Prone;
+
+    public bool IsStanding =>
+        posture == MovementPosture.Standing;
+
+    private bool IsFullyStanding =>
+        controller != null && controller.height >= standingHeight - 0.01f;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        standingHeight = Mathf.Max(
+            standingHeight,
+            controller.radius * 2f
+        );
+
+        standingCenter = controller.center;
         controller.height = standingHeight;
     }
 
@@ -37,7 +69,7 @@ public class PlayerController : MonoBehaviour
         HandleMovement();
         HandleJump();
         HandleGravity();
-        HandleCrouch();
+        HandlePosture();
     }
 
     private void HandleMovement()
@@ -46,18 +78,31 @@ public class PlayerController : MonoBehaviour
             transform.right * moveInput.x +
             transform.forward * moveInput.y;
 
-        float speed = isCrouching
-            ? crouchSpeed
-            : isSprinting ? sprintSpeed : walkSpeed;
+        float speed;
 
-        controller.Move(direction.normalized * speed * Time.deltaTime);
+        if (posture == MovementPosture.Crouching)
+            speed = crouchSpeed;
+        else if (posture == MovementPosture.Prone)
+            speed = proneSpeed;
+        else if (!IsFullyStanding)
+            speed = crouchSpeed;
+        else
+            speed = isSprinting ? sprintSpeed : walkSpeed;
+
+        controller.Move(
+            direction.normalized * speed * Time.deltaTime
+        );
     }
 
     private void HandleJump()
     {
-        if (jumpRequested && controller.isGrounded && !isCrouching)
+        if (jumpRequested &&
+            controller.isGrounded &&
+            posture == MovementPosture.Standing &&
+            IsFullyStanding)
         {
-            verticalVelocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            verticalVelocity.y =
+                Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
 
         jumpRequested = false;
@@ -65,30 +110,84 @@ public class PlayerController : MonoBehaviour
 
     private void HandleGravity()
     {
-        if (controller.isGrounded && verticalVelocity.y < 0)
-        {
+        if (controller.isGrounded && verticalVelocity.y < 0f)
             verticalVelocity.y = -2f;
-        }
 
         verticalVelocity.y += gravity * Time.deltaTime;
 
         controller.Move(verticalVelocity * Time.deltaTime);
     }
 
-    private void HandleCrouch()
+    private void HandlePosture()
     {
-        float targetHeight = isCrouching
-            ? crouchingHeight
-            : standingHeight;
+        float targetHeight;
 
-        controller.height = Mathf.Lerp(
+        if (posture == MovementPosture.Crouching)
+            targetHeight = crouchingHeight;
+        else if (posture == MovementPosture.Prone)
+            targetHeight = proneHeight;
+        else
+            targetHeight = standingHeight;
+
+        targetHeight = Mathf.Max(
+            targetHeight,
+            controller.radius * 2f
+        );
+
+        if (targetHeight > controller.height &&
+            !CanFitHeight(targetHeight))
+        {
+            return;
+        }
+
+        float newHeight = Mathf.MoveTowards(
             controller.height,
             targetHeight,
-            10f * Time.deltaTime
+            postureTransitionSpeed * Time.deltaTime
         );
+
+        controller.height = newHeight;
+
+        controller.center = standingCenter -
+            Vector3.up * ((standingHeight - newHeight) * 0.5f);
     }
 
-    // Methods reserved for mobile joystick and buttons.
+    private bool CanFitHeight(float height)
+    {
+        float radius = controller.radius * 0.95f;
+
+        Vector3 center = standingCenter -
+            Vector3.up * ((standingHeight - height) * 0.5f);
+
+        Vector3 worldCenter = transform.TransformPoint(center);
+
+        float halfSegment = Mathf.Max(
+            0f,
+            height * 0.5f - radius
+        );
+
+        Vector3 top = worldCenter + transform.up * halfSegment;
+        Vector3 bottom = worldCenter - transform.up * halfSegment;
+
+        Collider[] overlaps = Physics.OverlapCapsule(
+            bottom,
+            top,
+            radius,
+            Physics.AllLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        foreach (Collider other in overlaps)
+        {
+            if (other != controller &&
+                !other.transform.IsChildOf(transform))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public void SetMoveInput(Vector2 input)
     {
@@ -97,16 +196,59 @@ public class PlayerController : MonoBehaviour
 
     public void SetSprint(bool active)
     {
-        isSprinting = active;
+        isSprinting =
+            active &&
+            posture == MovementPosture.Standing &&
+            IsFullyStanding;
     }
 
     public void RequestJump()
     {
-        jumpRequested = true;
+        if (posture == MovementPosture.Standing && IsFullyStanding)
+            jumpRequested = true;
     }
 
     public void SetCrouch(bool active)
     {
-        isCrouching = active;
+        if (active)
+            SetPosture(MovementPosture.Crouching);
+        else if (posture == MovementPosture.Crouching)
+            SetPosture(MovementPosture.Standing);
+    }
+
+    public void SetProne(bool active)
+    {
+        if (active)
+            SetPosture(MovementPosture.Prone);
+        else if (posture == MovementPosture.Prone)
+            SetPosture(MovementPosture.Standing);
+    }
+
+    public void ToggleCrouch()
+    {
+        SetPosture(
+            posture == MovementPosture.Crouching
+                ? MovementPosture.Standing
+                : MovementPosture.Crouching
+        );
+    }
+
+    public void ToggleProne()
+    {
+        SetPosture(
+            posture == MovementPosture.Prone
+                ? MovementPosture.Standing
+                : MovementPosture.Prone
+        );
+    }
+
+    private void SetPosture(MovementPosture newPosture)
+    {
+        if (posture == newPosture)
+            return;
+
+        posture = newPosture;
+        isSprinting = false;
+        jumpRequested = false;
     }
 }
