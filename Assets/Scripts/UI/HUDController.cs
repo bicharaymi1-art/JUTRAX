@@ -25,7 +25,14 @@ public class HUDController : MonoBehaviour
     [Header("Pickup UI")]
     [SerializeField] private Text pickupText;
 
+    [Header("Match UI")]
+    [SerializeField] private Text aliveCountText;
+    [SerializeField] private Text matchStateText;
+    [SerializeField] private Text countdownText;
+    [SerializeField] private Text matchResultText;
+
     private WeaponController currentWeapon;
+    private MatchManager matchManager;
 
     private void OnEnable()
     {
@@ -47,7 +54,14 @@ public class HUDController : MonoBehaviour
         if (reloadButton != null)
             reloadButton.onClick.AddListener(ReloadCurrentWeapon);
 
+        BindMatchManager();
         RefreshDynamicUI();
+    }
+
+    private void Start()
+    {
+        // Nouvelle tentative après l'initialisation de tous les objets.
+        BindMatchManager();
     }
 
     private void OnDisable()
@@ -66,6 +80,8 @@ public class HUDController : MonoBehaviour
 
         if (reloadButton != null)
             reloadButton.onClick.RemoveListener(ReloadCurrentWeapon);
+
+        UnbindMatchManager();
     }
 
     private void Update()
@@ -195,6 +211,125 @@ public class HUDController : MonoBehaviour
         }
 
         SetText(pickupText, message);
+    }
+
+    private void BindMatchManager()
+    {
+        if (matchManager != null || MatchManager.Instance == null)
+            return;
+
+        matchManager = MatchManager.Instance;
+
+        matchManager.OnAliveCountChanged += UpdateAliveCount;
+        matchManager.OnStateChanged += UpdateMatchState;
+        matchManager.OnCountdownTick += UpdateCountdown;
+        matchManager.OnWinnerDeclared += UpdateWinner;
+
+        RefreshMatchUI();
+    }
+
+    private void UnbindMatchManager()
+    {
+        if (matchManager == null)
+            return;
+
+        matchManager.OnAliveCountChanged -= UpdateAliveCount;
+        matchManager.OnStateChanged -= UpdateMatchState;
+        matchManager.OnCountdownTick -= UpdateCountdown;
+        matchManager.OnWinnerDeclared -= UpdateWinner;
+
+        matchManager = null;
+    }
+
+    private void RefreshMatchUI()
+    {
+        if (matchManager == null)
+            return;
+
+        UpdateAliveCount(matchManager.AliveCount);
+        UpdateMatchState(matchManager.State);
+        UpdateCountdown(
+            matchManager.State == MatchState.Countdown
+                ? matchManager.CountdownRemaining
+                : 0f
+        );
+    }
+
+    private void UpdateAliveCount(int count)
+    {
+        SetText(
+            aliveCountText,
+            "SURVIVANTS : " + count
+        );
+    }
+
+    private void UpdateMatchState(MatchState state)
+    {
+        string label;
+
+        switch (state)
+        {
+            case MatchState.Countdown:
+                label = "PRÉPARATION";
+                break;
+
+            case MatchState.InProgress:
+                label = "EN COMBAT";
+                break;
+
+            case MatchState.Finished:
+                label = "PARTIE TERMINÉE";
+                break;
+
+            default:
+                label = "EN ATTENTE";
+                break;
+        }
+
+        SetText(matchStateText, label);
+
+        if (state != MatchState.Countdown)
+            SetText(countdownText, "");
+        else if (matchManager != null)
+            UpdateCountdown(matchManager.CountdownRemaining);
+
+        if (state == MatchState.Finished)
+        {
+            SetText(
+                matchResultText,
+                matchManager != null && matchManager.Winner != null
+                    ? "VICTOIRE : " + matchManager.Winner.name
+                    : "PARTIE TERMINÉE SANS VAINQUEUR"
+            );
+        }
+        else
+        {
+            SetText(matchResultText, "");
+        }
+    }
+
+    private void UpdateCountdown(float remaining)
+    {
+        if (matchManager == null || matchManager.State != MatchState.Countdown)
+        {
+            SetText(countdownText, "");
+            return;
+        }
+
+        SetText(
+            countdownText,
+            "DÉBUT DANS : " + Mathf.CeilToInt(remaining)
+        );
+    }
+
+    private void UpdateWinner(HealthController winner)
+    {
+        SetText(
+            matchResultText,
+            winner != null
+                ? "VICTOIRE : " + winner.name
+                : "PARTIE TERMINÉE SANS VAINQUEUR"
+        );
     }
 
     private void SetText(Text target, string value)
