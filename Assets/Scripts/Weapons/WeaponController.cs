@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -26,6 +27,8 @@ public class WeaponController : MonoBehaviour
     public int CurrentAmmo => currentAmmo;
     public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => isReloading;
+
+    public event Action<WeaponController> OnWeaponStateChanged;
 
     private void Update()
     {
@@ -58,6 +61,7 @@ public class WeaponController : MonoBehaviour
 
         nextFireTime = Time.time + 1f / Mathf.Max(0.01f, fireRate);
         currentAmmo--;
+        OnWeaponStateChanged?.Invoke(this);
 
         Ray ray = new Ray(
             aimCamera.transform.position,
@@ -93,6 +97,7 @@ public class WeaponController : MonoBehaviour
         isReloading = true;
 
         Debug.Log("Rechargement en cours...");
+        OnWeaponStateChanged?.Invoke(this);
 
         yield return new WaitForSeconds(reloadDuration);
 
@@ -103,6 +108,7 @@ public class WeaponController : MonoBehaviour
         reserveAmmo -= ammoToLoad;
 
         isReloading = false;
+        OnWeaponStateChanged?.Invoke(this);
 
         Debug.Log("Rechargement terminé. Munitions : " + currentAmmo);
     }
@@ -124,6 +130,9 @@ public class WeaponController : MonoBehaviour
     public void AddAmmo(int amount)
     {
         if (amount > 0)
+        {
             reserveAmmo += amount;
+            OnWeaponStateChanged?.Invoke(this);
+        }
     }
 }

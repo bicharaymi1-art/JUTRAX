@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ public class InventoryController : MonoBehaviour
         selectedWeaponIndex >= 0 && selectedWeaponIndex < weapons.Count
             ? weapons[selectedWeaponIndex]
             : null;
+
+    public event Action<WeaponController> OnCurrentWeaponChanged;
 
     public bool AddWeapon(WeaponController weapon)
     {
@@ -51,6 +54,7 @@ public class InventoryController : MonoBehaviour
         if (weapons.Count == 0)
         {
             selectedWeaponIndex = -1;
+            OnCurrentWeaponChanged?.Invoke(null);
         }
         else if (removedIndex == selectedWeaponIndex)
         {
@@ -75,6 +79,7 @@ public class InventoryController : MonoBehaviour
 
         selectedWeaponIndex = index;
         CurrentWeapon.Equip();
+        OnCurrentWeaponChanged?.Invoke(CurrentWeapon);
 
         Debug.Log("Arme sélectionnée : " + CurrentWeapon.name);
     }
