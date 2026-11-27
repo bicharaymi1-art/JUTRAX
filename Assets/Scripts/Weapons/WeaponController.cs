@@ -27,6 +27,11 @@ public class WeaponController : MonoBehaviour
     public int CurrentAmmo => currentAmmo;
     public int ReserveAmmo => reserveAmmo;
     public bool IsReloading => isReloading;
+    public bool CanReload =>
+        isEquipped &&
+        !isReloading &&
+        currentAmmo < magazineSize &&
+        reserveAmmo > 0;
 
     public event Action<WeaponController> OnWeaponStateChanged;
 

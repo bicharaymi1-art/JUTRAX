@@ -112,7 +112,7 @@ public class HUDController : MonoBehaviour
         }
 
         if (reloadButton != null)
-            reloadButton.interactable = !weapon.IsReloading;
+            reloadButton.interactable = weapon.CanReload;
     }
 
     public void ReloadCurrentWeapon()
