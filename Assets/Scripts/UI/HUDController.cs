@@ -6,6 +6,8 @@ public class HUDController : MonoBehaviour
     [Header("Game References")]
     [SerializeField] private HealthController healthController;
     [SerializeField] private InventoryController inventoryController;
+    [SerializeField] private PlayerController playerController;
+    [SerializeField] private PickupInteractor pickupInteractor;
 
     [Header("Health UI")]
     [SerializeField] private Slider healthSlider;
@@ -13,7 +15,15 @@ public class HUDController : MonoBehaviour
 
     [Header("Weapon UI")]
     [SerializeField] private Text ammoText;
+    [SerializeField] private Text weaponNameText;
+    [SerializeField] private Text weaponCountText;
     [SerializeField] private Button reloadButton;
+
+    [Header("Player UI")]
+    [SerializeField] private Text postureText;
+
+    [Header("Pickup UI")]
+    [SerializeField] private Text pickupText;
 
     private WeaponController currentWeapon;
 
@@ -31,8 +41,13 @@ public class HUDController : MonoBehaviour
             BindWeapon(inventoryController.CurrentWeapon);
         }
 
+        if (pickupInteractor != null)
+            pickupInteractor.OnPickupAvailabilityChanged += UpdatePickupAvailability;
+
         if (reloadButton != null)
             reloadButton.onClick.AddListener(ReloadCurrentWeapon);
+
+        RefreshDynamicUI();
     }
 
     private void OnDisable()
@@ -43,11 +58,26 @@ public class HUDController : MonoBehaviour
         if (inventoryController != null)
             inventoryController.OnCurrentWeaponChanged -= BindWeapon;
 
+        if (pickupInteractor != null)
+            pickupInteractor.OnPickupAvailabilityChanged -= UpdatePickupAvailability;
+
         if (currentWeapon != null)
             currentWeapon.OnWeaponStateChanged -= UpdateAmmo;
 
         if (reloadButton != null)
             reloadButton.onClick.RemoveListener(ReloadCurrentWeapon);
+    }
+
+    private void Update()
+    {
+        RefreshDynamicUI();
+    }
+
+    private void RefreshDynamicUI()
+    {
+        UpdateWeaponInfo();
+        UpdatePosture();
+        UpdatePickup();
     }
 
     private void RefreshHealth()
@@ -70,12 +100,11 @@ public class HUDController : MonoBehaviour
             healthSlider.value = current;
         }
 
-        if (healthText != null)
-        {
-            healthText.text =
-                Mathf.CeilToInt(current) + " / " +
-                Mathf.CeilToInt(maximum);
-        }
+        SetText(
+            healthText,
+            Mathf.CeilToInt(current) + " / " +
+            Mathf.CeilToInt(maximum)
+        );
     }
 
     private void BindWeapon(WeaponController weapon)
@@ -89,14 +118,14 @@ public class HUDController : MonoBehaviour
             currentWeapon.OnWeaponStateChanged += UpdateAmmo;
 
         UpdateAmmo(currentWeapon);
+        UpdateWeaponInfo();
     }
 
     private void UpdateAmmo(WeaponController weapon)
     {
         if (weapon == null)
         {
-            if (ammoText != null)
-                ammoText.text = "AUCUNE ARME";
+            SetText(ammoText, "AUCUNE ARME");
 
             if (reloadButton != null)
                 reloadButton.interactable = false;
@@ -104,15 +133,74 @@ public class HUDController : MonoBehaviour
             return;
         }
 
-        if (ammoText != null)
-        {
-            ammoText.text = weapon.IsReloading
+        SetText(
+            ammoText,
+            weapon.IsReloading
                 ? "RECHARGEMENT..."
-                : weapon.CurrentAmmo + " / " + weapon.ReserveAmmo;
-        }
+                : weapon.CurrentAmmo + " / " + weapon.ReserveAmmo
+        );
 
         if (reloadButton != null)
             reloadButton.interactable = weapon.CanReload;
+    }
+
+    private void UpdateWeaponInfo()
+    {
+        SetText(
+            weaponNameText,
+            currentWeapon != null ? currentWeapon.name : "AUCUNE ARME"
+        );
+
+        if (inventoryController != null)
+        {
+            SetText(
+                weaponCountText,
+                "ARMES : " + inventoryController.WeaponCount
+            );
+        }
+    }
+
+    private void UpdatePosture()
+    {
+        if (playerController == null)
+            return;
+
+        string posture = "DEBOUT";
+
+        if (playerController.IsProne)
+            posture = "ALLONGÉ";
+        else if (playerController.IsCrouching)
+            posture = "ACCROUPI";
+
+        SetText(postureText, posture);
+    }
+
+    private void UpdatePickupAvailability(bool available)
+    {
+        UpdatePickup();
+    }
+
+    private void UpdatePickup()
+    {
+        if (pickupInteractor == null)
+            return;
+
+        string message = "";
+
+        if (pickupInteractor.HasNearbyPickup &&
+            pickupInteractor.NearbyPickup != null)
+        {
+            message = "RAMASSER : " +
+                pickupInteractor.NearbyPickup.name;
+        }
+
+        SetText(pickupText, message);
+    }
+
+    private void SetText(Text target, string value)
+    {
+        if (target != null && target.text != value)
+            target.text = value;
     }
 
     public void ReloadCurrentWeapon()
