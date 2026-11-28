@@ -177,6 +177,9 @@ public class JutraxAutoSetup : EditorWindow
         if (FindFirstObjectByType<JutraxSoundEffects>() == null)
             new GameObject("JutraxSoundEffects").AddComponent<JutraxSoundEffects>();
 
+        if (FindFirstObjectByType<AudioManager>() == null)
+            new GameObject("AudioManager").AddComponent<AudioManager>();
+
         if (FindFirstObjectByType<SafeZoneController>() == null)
             new GameObject("SafeZoneController").AddComponent<SafeZoneController>();
     }

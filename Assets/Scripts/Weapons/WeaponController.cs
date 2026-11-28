@@ -69,6 +69,7 @@ public class WeaponController : MonoBehaviour
         }
 
         nextFireTime = Time.time + 1f / Mathf.Max(0.01f, fireRate);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayGunshot(transform.position);
         if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayShoot(transform.position);
         currentAmmo--;
         OnWeaponStateChanged?.Invoke(this);
@@ -88,8 +89,8 @@ public class WeaponController : MonoBehaviour
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();
 
-            if (target != null)
-                target.TakeDamage(damage);
+            if (target != null) { if (AudioManager.Instance != null) AudioManager.Instance.PlayHitMarker(hit.point);
+                target.TakeDamage(damage); }
         }
 
         Debug.Log("Tir effectué. Munitions : " + currentAmmo);
@@ -111,6 +112,7 @@ public class WeaponController : MonoBehaviour
         isReloading = true;
 
         Debug.Log("Rechargement en cours...");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayReload(transform.position);
         if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayReload();
         OnWeaponStateChanged?.Invoke(this);
 
