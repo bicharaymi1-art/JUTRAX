@@ -91,6 +91,7 @@ public class GrenadeProjectile : MonoBehaviour
 
     private void Explode()
     {
+        if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayExplosion(transform.position);
         Collider[] hits = Physics.OverlapSphere(transform.position, radius, mask, QueryTriggerInteraction.Ignore);
 
         foreach (Collider hit in hits)
