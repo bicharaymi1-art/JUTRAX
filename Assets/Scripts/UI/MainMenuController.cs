@@ -5,29 +5,64 @@ using UnityEngine.UI;
 public class MainMenuController : MonoBehaviour
 {
     [Header("Scene Settings")]
-    [SerializeField] private string arenaSceneName = "Test_Sahel_Arena";
+    [SerializeField] private string arenaSceneName = "SAHEL_Main";
 
-    [Header("Profile UI (Section 8)")]
+    [Header("Profile & Account UI")]
     [SerializeField] private Text playerNameText;
     [SerializeField] private Text statsSummaryText;
+    [SerializeField] private Text accountStatusText;
+    [SerializeField] private Text warningText;
 
     private void Start()
     {
+        if (AccountLinkManager.Instance != null)
+            AccountLinkManager.Instance.OnAccountUpdated += RefreshAccountDisplay;
+
         RefreshProfileDisplay();
+        RefreshAccountDisplay();
+    }
+
+    private void OnDestroy()
+    {
+        if (AccountLinkManager.Instance != null)
+            AccountLinkManager.Instance.OnAccountUpdated -= RefreshAccountDisplay;
     }
 
     public void RefreshProfileDisplay()
     {
-        if (PlayerProfileManager.Instance == null)
-            return;
+        if (PlayerProfileManager.Instance != null)
+        {
+            PlayerProfileData data = PlayerProfileManager.Instance.Profile;
+            if (playerNameText != null)
+                playerNameText.text = data.playerName + " | NIV. " + data.level + " (" + data.faction + ")";
 
-        PlayerProfileData data = PlayerProfileManager.Instance.Profile;
+            if (statsSummaryText != null)
+                statsSummaryText.text = "PARTIES : " + data.matchesPlayed + " | VICTOIRES : " + data.wins + " | KILLS : " + data.eliminations;
+        }
+    }
 
-        if (playerNameText != null)
-            playerNameText.text = data.playerName + " | NIV. " + data.level + " (" + data.faction + ")";
+    public void RefreshAccountDisplay()
+    {
+        if (accountStatusText != null && AccountLinkManager.Instance != null)
+            accountStatusText.text = AccountLinkManager.Instance.GetAccountSummary();
+    }
 
-        if (statsSummaryText != null)
-            statsSummaryText.text = "PARTIES : " + data.matchesPlayed + " | VICTOIRES : " + data.wins + " | ÉLIMINATIONS : " + data.eliminations;
+    public void QuickLinkDemoEmail()
+    {
+        if (AccountLinkManager.Instance != null)
+            AccountLinkManager.Instance.LinkEmail("joueur.jutrax@jtbstudios.com");
+    }
+
+    public void QuickLinkDemoFacebook()
+    {
+        if (AccountLinkManager.Instance != null)
+            AccountLinkManager.Instance.LinkFacebook("FB_JUTRAX_PLAYER");
+    }
+
+    public void UnlinkAccount()
+    {
+        if (AccountLinkManager.Instance != null)
+            AccountLinkManager.Instance.UnlinkAll();
     }
 
     public void SelectLowGraphics() => SetGraphics(0);
@@ -42,6 +77,13 @@ public class MainMenuController : MonoBehaviour
 
     public void PlayMatch()
     {
+        if (CharacterSelector.Instance != null && !CharacterSelector.Instance.IsCurrentCharacterUnlocked())
+        {
+            if (warningText != null)
+                warningText.text = "Personnage payant verrouille ! Debloquez-le ou choisissez un personnage gratuit.";
+            return;
+        }
+
         if (!string.IsNullOrEmpty(arenaSceneName))
             SceneManager.LoadScene(arenaSceneName);
     }
