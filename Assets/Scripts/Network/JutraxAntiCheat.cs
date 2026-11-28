@@ -11,24 +11,21 @@ public class JutraxAntiCheat : MonoBehaviour
     [SerializeField] private float minAllowedShotInterval = 0.06f;
     [SerializeField] private int maxInfractionsBeforeKick = 3;
 
+    private const string BanUntilTicksKey = "JUTRAX_BanUntilUtcTicks";
+    private const string BanCountKey = "JUTRAX_BanStrikeCount";
+
     private Vector3 lastValidPosition;
     private float lastCheckTime;
     private float lastShotTimestamp;
     private int infractionCount;
-    private bool isBanned;
+    private bool isKickedFromMatch;
 
-    public int InfractionCount => infractionCount;
-    public bool IsBanned => isBanned;
-
+    public bool IsKickedFromMatch => isKickedFromMatch;
     public event Action<string> OnCheatDetected;
 
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-            return;
-        }
+        if (Instance != null && Instance != this) { Destroy(this); return; }
         Instance = this;
     }
 
@@ -38,9 +35,25 @@ public class JutraxAntiCheat : MonoBehaviour
         lastCheckTime = Time.time;
     }
 
+    public static bool IsAccountCurrentlyBanned(out string banMessage)
+    {
+        long ticks = long.Parse(PlayerPrefs.GetString(BanUntilTicksKey, "0"));
+        if (ticks > 0)
+        {
+            DateTime banUntil = new DateTime(ticks, DateTimeKind.Utc);
+            if (DateTime.UtcNow < banUntil)
+            {
+                banMessage = "COMPTE BANNI POUR TRICHE jusqu'au " + banUntil.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+                return true;
+            }
+        }
+        banMessage = "";
+        return false;
+    }
+
     private void LateUpdate()
     {
-        if (isBanned) return;
+        if (isKickedFromMatch) return;
 
         float dt = Time.time - lastCheckTime;
         if (dt < 0.5f) return;
@@ -63,39 +76,31 @@ public class JutraxAntiCheat : MonoBehaviour
         if (distance > teleportDistanceThreshold || speed > maxAllowedRunSpeed)
         {
             transform.position = lastValidPosition;
-            RegisterInfraction("Deplacement anormal / SpeedHack (" + speed.ToString("F1") + " m/s)");
+            RegisterInfraction("SpeedHack / Teleportation (" + speed.ToString("F1") + " m/s)");
         }
         else
         {
             lastValidPosition = transform.position;
         }
 
-        ValidateHealthIntegrity();
+        HealthController hc = GetComponent<HealthController>();
+        if (hc != null && hc.CurrentHealth > hc.MaxHealth + 1f)
+            RegisterInfraction("Modification PV (God Mode)");
+
         lastCheckTime = Time.time;
     }
 
     public bool ValidateShotRate()
     {
-        if (isBanned) return false;
-
+        if (isKickedFromMatch) return false;
         float now = Time.time;
         if (now - lastShotTimestamp < minAllowedShotInterval)
         {
-            RegisterInfraction("Cadence de tir modifiee (Rapid-Fire Hack)");
+            RegisterInfraction("Tir rapide illegal (Rapid-Fire)");
             return false;
         }
-
         lastShotTimestamp = now;
         return true;
-    }
-
-    private void ValidateHealthIntegrity()
-    {
-        HealthController hc = GetComponent<HealthController>();
-        if (hc != null && hc.CurrentHealth > hc.MaxHealth + 1f)
-        {
-            RegisterInfraction("Modification memoire des PV (God Mode)");
-        }
     }
 
     public void RegisterInfraction(string reason)
@@ -107,10 +112,21 @@ public class JutraxAntiCheat : MonoBehaviour
 
         if (infractionCount >= maxInfractionsBeforeKick)
         {
-            isBanned = true;
-            PlayerPrefs.SetInt("JUTRAX_AccountBanned", 1);
-            PlayerPrefs.Save();
-            Debug.LogError("JUTRAX Anti-Cheat : Joueur exclu pour triche repetee !");
+            isKickedFromMatch = true;
+            ApplyGraduatedBan();
         }
+    }
+
+    private void ApplyGraduatedBan()
+    {
+        int strikes = PlayerPrefs.GetInt(BanCountKey, 0) + 1;
+        PlayerPrefs.SetInt(BanCountKey, strikes);
+
+        int banDays = strikes == 1 ? 7 : (strikes == 2 ? 30 : 3650); // 7 jours -> 30 jours -> 10 ans
+        DateTime banUntil = DateTime.UtcNow.AddDays(banDays);
+
+        PlayerPrefs.SetString(BanUntilTicksKey, banUntil.Ticks.ToString());
+        PlayerPrefs.Save();
+        Debug.LogError("JUTRAX Anti-Cheat : Bannissement de " + banDays + " jours (jusqu'au " + banUntil.ToString("dd/MM/yyyy") + ") !");
     }
 }
