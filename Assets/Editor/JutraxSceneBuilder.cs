@@ -12,23 +12,16 @@ public static class JutraxSceneBuilder
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
+        // 1. Sol et générateur procédural SAHEL (dunes, habitats banco, oasis)
         GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Sol_Sahel";
-        ground.transform.localScale = new Vector3(20f, 1f, 20f);
+        ground.transform.localScale = new Vector3(40f, 1f, 40f);
         Renderer groundRenderer = ground.GetComponent<Renderer>();
         if (groundRenderer != null)
             groundRenderer.sharedMaterial.color = new Color(0.82f, 0.68f, 0.45f);
+        ground.AddComponent<SahelTerrainGenerator>();
 
-        for (int i = 0; i < 12; i++)
-        {
-            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wall.name = "Abri_Sahel_" + (i + 1);
-            float angle = i * Mathf.PI * 2f / 12f;
-            wall.transform.position = new Vector3(Mathf.Cos(angle) * 25f, 1.5f, Mathf.Sin(angle) * 25f);
-            wall.transform.localScale = new Vector3(4f, 3f, 1f);
-            wall.transform.LookAt(Vector3.zero);
-        }
-
+        // 2. Systèmes centraux
         GameObject systems = new GameObject("GameSystems");
         systems.AddComponent<MatchManager>();
         SafeZoneController safeZone = systems.AddComponent<SafeZoneController>();
@@ -36,7 +29,9 @@ public static class JutraxSceneBuilder
         systems.AddComponent<GraphicsQualityManager>();
         systems.AddComponent<PlayerProfileManager>();
         systems.AddComponent<AudioManager>();
+        systems.AddComponent<LootSpawner>();
 
+        // 3. Joueur principal
         GameObject player = new GameObject("Player_JUTRAX");
         player.transform.position = new Vector3(0f, 1f, -10f);
         CharacterController cc = player.AddComponent<CharacterController>();
@@ -77,6 +72,7 @@ public static class JutraxSceneBuilder
             weapSo.ApplyModifiedProperties();
         }
 
+        // 4. Véhicule 4x4 Sahélien
         GameObject vehicle = GameObject.CreatePrimitive(PrimitiveType.Cube);
         vehicle.name = "Vehicule_4x4_Sahel";
         vehicle.transform.position = new Vector3(8f, 1f, -5f);
@@ -85,6 +81,7 @@ public static class JutraxSceneBuilder
         vehRb.mass = 1400f;
         vehicle.AddComponent<VehicleController>();
 
+        // 5. Bots IA d'entraînement (4 adversaires)
         for (int i = 0; i < 4; i++)
         {
             GameObject bot = new GameObject("Bot_Sahel_0" + (i + 1));
@@ -106,6 +103,7 @@ public static class JutraxSceneBuilder
             Object.DestroyImmediate(botMesh.GetComponent<Collider>());
         }
 
+        // 6. Interface HUD & EventSystem
         if (Object.FindObjectOfType<EventSystem>() == null)
         {
             GameObject es = new GameObject("EventSystem");
@@ -158,7 +156,7 @@ public static class JutraxSceneBuilder
         mapSo.ApplyModifiedProperties();
 
         EditorSceneManager.MarkSceneDirty(scene);
-        Debug.Log("JUTRAX : Arène SAHEL assemblée avec succès !");
+        Debug.Log("JUTRAX : Arène SAHEL complète assemblée avec succès !");
     }
 
     private static Text CreateHudText(Transform parent, string name, Vector2 anchoredPos, Vector2 anchor, TextAnchor alignment, string defaultText)
