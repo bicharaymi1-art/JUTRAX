@@ -1,28 +1,15 @@
-=== GUIDE DE MONTAGE JUTRAX (UNITY 6) ===
+=== GUIDE DE MONTAGE RAPIDE JUTRAX (UNITY 6) ===
 
-1. IMPORT DES MODELES 3D (Dossier Assets/Models)
-- Glisse Ch08_nonPBR.fbx + les 4 animations Mixamo (Rifle Idle, Rifle Run, Jump Forward, Dying).
-- Sélectionne chaque fichier FBX > onglet Rig > Animation Type = Humanoid > Apply.
-- Sur les animations (Rifle Idle, Rifle Run) : onglet Animation > coche "Loop Time" > Apply.
+1. OUVERTURE DU PROJET
+- Clone le depot : git clone https://github.com/bicharaymi1-art/JUTRAX.git
+- Ouvre le dossier JUTRAX avec Unity Hub (Unity 6).
 
-2. REGLAGE DE L'ANIMATOR MIXAMO (Assets/Animations/PlayerAnimator)
-Crée ces 6 paramètres exacts dans l'Animator Controller :
-- Speed (Float)
-- IsGrounded (Bool)
-- IsCrouching (Bool)
-- IsProne (Bool)
-- Jump (Trigger)
-- Die (Trigger)
-- IsDead (Bool)
+2. ASSEMBLAGE AUTOMATIQUE EN 2 CLICS (Menu en haut de Unity)
+- Clique sur : JUTRAX > 0. TOUT ASSEMBLER (Scene Complete + Animator Mixamo)
+  -> Configure automatiquement Ch08_nonPBR et ses animations en Humanoid, cree l'Animator, le sol, le joueur, la camera, le MatchManager, la SafeZone et 10 bots.
+- Clique sur : JUTRAX > 5. Generer Interface Tactile Mobile (HUD Complet)
+  -> Cree le Canvas tactile (joystick gauche, camera droite, boutons Tir, Saut, Accroupi, Grenade, Soin, FPS/TPS).
 
-Transitions principales :
-- Rifle Idle -> Rifle Run : Speed > 0.1
-- Rifle Run -> Rifle Idle : Speed < 0.1
-- Any State -> Jump Forward : Condition Jump (Trigger)
-- Any State -> Dying : Condition Die (Trigger)
-
-3. ASSEMBLAGE DU JOUEUR (Scene Principale)
-- Crée un objet vide "Player" avec : CharacterController, PlayerController, HealthController, InventoryController, PickupInteractor, MatchParticipant.
-- Glisse Ch08_nonPBR en enfant de "Player" (Position Y = -1 si hauteur CharacterController = 2).
-- Assigne l'Animator de Ch08_nonPBR dans PlayerController et HealthController.
-- Assigne la Main Camera et "Player" dans CameraController.
+3. TEST IMMEDIAT
+- Appuie sur PLAY dans Unity Editor (clavier ZQSD + Souris + Espace/C/G/H/V ou boutons tactiles).
+- Sauvegarde la scene (Ctrl+S) et pousse Packages/ et ProjectSettings/ sur GitHub pour activer le build APK cloud dans l'onglet Actions.

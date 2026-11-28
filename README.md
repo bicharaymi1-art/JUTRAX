@@ -1,18 +1,13 @@
 # JUTRAX — Battle Royale 3D Mobile
+
 **Studio :** JTB STUDIOS  
-**Moteur :** Unity 3D (C#)  
-**Plateforme cible :** Android (Optimisé Mobile / Google Pixel)  
-**Univers :** Sahélien réaliste inspiré du Tchad (Carte : *SAHEL*)
+**Moteur :** Unity 6 (C#)  
+**Plateforme cible :** Android (Optimise Mobile / Google Pixel)  
+**Univers :** Sahelien realiste inspire du Tchad (Carte : *SAHEL*)
 
-## Architecture actuelle (Phase 1 & 2)
-- `Assets/Scripts/Game/` : Boucle de match (`MatchManager`), inscription (`MatchParticipant`), tempête/zone (`SafeZoneController`).
-- `Assets/Scripts/Player/` : Déplacements et postures (`PlayerController`), santé (`HealthController`), visuels FPS/TPS (`PlayerVisualController`).
-- `Assets/Scripts/Camera/` : Caméra hybride FPS/TPS avec anti-collision (`CameraController`).
-- `Assets/Scripts/Weapons/` : Balistique raycast, recul/cadence et rechargement (`WeaponController`, `IDamageable`).
-- `Assets/Scripts/Inventory/` : Inventaire et ramassage au sol (`InventoryController`, `PickupInteractor`, `PickupController`).
-- `Assets/Scripts/UI/` : HUD sans allocation mémoire (`HUDController`) et contrôles tactiles (`MobileJoystick`, `MobileLookJoystick`, `MobileActionButton`).
-- `Assets/Scripts/AI/` : Bots d'entraînement et de test (`BotController`).
+## Fonctionnalites integrees
 
-## Documentation
-- [Cahier des Charges International V1.0](docs/CAHIER_DES_CHARGES_V1.md)
-- [Guide d'Assemblage Unity Editor](docs/GUIDE_ASSEMBLAGE_UNITY.md)
+- **Joueur & Camera (`Assets/Scripts/Player/`, `Camera/`) :** Deplacements debout/accroupi/allonge, saut, parachutage de debut de match (`ParachuteController`), camera hybride FPS/TPS anti-collision.
+- **Combat & Equipement (`Weapons/`, `Inventory/`) :** Tir raycast, rechargement, grenades explosives (`GrenadeController`), trousses de soins (`MedkitInventory`), ramassage au sol.
+- **Boucle Battle Royale & IA (`Game/`, `AI/`) :** Gestionnaire de match (`MatchManager`), zone de securite qui retrecit (`SafeZoneController`), compteur de kills (`KillTracker`), bots autonomes (`BotController`).
+- **Interface Mobile & Outils (`UI/`, `Editor/`, `.github/workflows/`) :** Joysticks et boutons tactiles relies automatiquement (`MobileInputBridge`), assemblage 1-clic dans Unity Editor (`JutraxAutoSetup`, `JutraxMobileUISetup`) et build APK cloud GitHub Actions.
