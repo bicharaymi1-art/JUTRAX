@@ -30,6 +30,8 @@ public static class JutraxSceneBuilder
         systems.AddComponent<PlayerProfileManager>();
         systems.AddComponent<AudioManager>();
         systems.AddComponent<LootSpawner>();
+        systems.AddComponent<NetworkSyncBridge>();
+        CrossPlatformManager crossPlatform = systems.AddComponent<CrossPlatformManager>();
 
         // 3. Joueur principal
         GameObject player = new GameObject("Player_JUTRAX");
@@ -59,9 +61,10 @@ public static class JutraxSceneBuilder
         WeaponController weapon = weaponObj.AddComponent<WeaponController>();
 
         Camera mainCam = Camera.main;
+        CameraController camCtrl = null;
         if (mainCam != null)
         {
-            CameraController camCtrl = mainCam.gameObject.AddComponent<CameraController>();
+            camCtrl = mainCam.gameObject.AddComponent<CameraController>();
             SerializedObject camSo = new SerializedObject(camCtrl);
             camSo.FindProperty("player").objectReferenceValue = player.transform;
             camSo.FindProperty("cameraTransform").objectReferenceValue = mainCam.transform;
@@ -103,7 +106,7 @@ public static class JutraxSceneBuilder
             Object.DestroyImmediate(botMesh.GetComponent<Collider>());
         }
 
-        // 6. Interface HUD & EventSystem
+        // 6. Interface HUD, Contrôles Tactiles & EventSystem
         if (Object.FindObjectOfType<EventSystem>() == null)
         {
             GameObject es = new GameObject("EventSystem");
@@ -118,6 +121,9 @@ public static class JutraxSceneBuilder
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObj.AddComponent<GraphicRaycaster>();
+
+        GameObject mobileControlsRoot = new GameObject("MobileTouchControls");
+        mobileControlsRoot.transform.SetParent(canvasObj.transform, false);
 
         HUDController hud = canvasObj.AddComponent<HUDController>();
         FPSDisplay fpsDisplay = canvasObj.AddComponent<FPSDisplay>();
@@ -155,8 +161,16 @@ public static class JutraxSceneBuilder
         mapSo.FindProperty("zoneDistanceText").objectReferenceValue = zoneText;
         mapSo.ApplyModifiedProperties();
 
+        // Liaison automatique du CrossPlatformManager (PC / Apple / Android)
+        SerializedObject cpSo = new SerializedObject(crossPlatform);
+        cpSo.FindProperty("mobileTouchControlsRoot").objectReferenceValue = mobileControlsRoot;
+        cpSo.FindProperty("playerController").objectReferenceValue = playerCtrl;
+        if (camCtrl != null) cpSo.FindProperty("cameraController").objectReferenceValue = camCtrl;
+        cpSo.FindProperty("weaponController").objectReferenceValue = weapon;
+        cpSo.ApplyModifiedProperties();
+
         EditorSceneManager.MarkSceneDirty(scene);
-        Debug.Log("JUTRAX : Arène SAHEL complète assemblée avec succès !");
+        Debug.Log("JUTRAX : Arène SAHEL Cross-Platform (PC / Apple / Android) assemblée avec succès !");
     }
 
     private static Text CreateHudText(Transform parent, string name, Vector2 anchoredPos, Vector2 anchor, TextAnchor alignment, string defaultText)
