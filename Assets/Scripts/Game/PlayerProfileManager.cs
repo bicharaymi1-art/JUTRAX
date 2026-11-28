@@ -1,0 +1,101 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+[Serializable]
+public class PlayerProfileData
+{
+    public string playerName = "Soldat_Sahel";
+    public string faction = "Garde_du_Borkou";
+    public int level = 1;
+    public int xp = 0;
+    public int matchesPlayed = 0;
+    public int wins = 0;
+    public int eliminations = 0;
+}
+
+public class PlayerProfileManager : MonoBehaviour
+{
+    public static PlayerProfileManager Instance { get; private set; }
+
+    private PlayerProfileData profileData = new PlayerProfileData();
+    private string savePath;
+
+    public PlayerProfileData Profile => profileData;
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        savePath = Path.Combine(Application.persistentDataPath, "jutrax_profile.json");
+        LoadProfile();
+    }
+
+    public void LoadProfile()
+    {
+        if (File.Exists(savePath))
+        {
+            try
+            {
+                string json = File.ReadAllText(savePath);
+                profileData = JsonUtility.FromJson<PlayerProfileData>(json) ?? new PlayerProfileData();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("JUTRAX : Impossible de lire le profil, création d'un profil par défaut. " + e.Message);
+                profileData = new PlayerProfileData();
+            }
+        }
+        else
+        {
+            SaveProfile();
+        }
+    }
+
+    public void SaveProfile()
+    {
+        try
+        {
+            string json = JsonUtility.ToJson(profileData, true);
+            File.WriteAllText(savePath, json);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("JUTRAX : Erreur de sauvegarde du profil : " + e.Message);
+        }
+    }
+
+    public void RecordMatchResult(bool isVictory, int kills)
+    {
+        profileData.matchesPlayed++;
+        if (isVictory) profileData.wins++;
+        profileData.eliminations += Mathf.Max(0, kills);
+
+        int earnedXp = (isVictory ? 250 : 50) + (Mathf.Max(0, kills) * 30);
+        AddExperience(earnedXp);
+        SaveProfile();
+    }
+
+    public void AddExperience(int amount)
+    {
+        if (amount <= 0) return;
+
+        profileData.xp += amount;
+        int xpNeeded = profileData.level * 500;
+
+        while (profileData.xp >= xpNeeded)
+        {
+            profileData.xp -= xpNeeded;
+            profileData.level++;
+            xpNeeded = profileData.level * 500;
+            Debug.Log("JUTRAX : Niveau supérieur atteint ! Niveau " + profileData.level);
+        }
+    }
+}
