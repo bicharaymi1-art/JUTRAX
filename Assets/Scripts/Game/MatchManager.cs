@@ -206,6 +206,11 @@ public class MatchManager : MonoBehaviour
         {
             Debug.Log("JUTRAX : vainqueur : " + Winner.name);
             OnWinnerDeclared?.Invoke(Winner);
+            if (PlayerProfileManager.Instance != null)
+            {
+                bool isLocalPlayerWinner = Winner.GetComponent<PlayerController>() != null;
+                PlayerProfileManager.Instance.RecordMatchResult(isLocalPlayerWinner, 0);
+            }
         }
         else
         {
