@@ -30,7 +30,7 @@ jobs:
         with:
           targetPlatform: Android
           unityVersion: 6000.0.23f1
-          customParameters: -executeMethod JutraxAutoSetup.BuildEverything
+          customParameters: -executeMethod JutraxCloudBuild.PrepareAndBuildScene
           androidExportType: androidPackage
 
       - name: Publier le fichier APK
