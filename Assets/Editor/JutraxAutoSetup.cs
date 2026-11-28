@@ -128,6 +128,7 @@ public class JutraxAutoSetup : EditorWindow
         if (player.GetComponent<ScopeController>() == null) player.AddComponent<ScopeController>();
         if (player.GetComponent<ArmorSystem>() == null) player.AddComponent<ArmorSystem>();
         if (player.GetComponent<SquadReviveController>() == null) player.AddComponent<SquadReviveController>();
+        if (player.GetComponent<JutraxAntiCheat>() == null) player.AddComponent<JutraxAntiCheat>();
 
         var roster = GetRoster();
         var animCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/JutraxCharacterAnimator.controller");
