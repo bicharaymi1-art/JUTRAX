@@ -19,10 +19,12 @@ public class WeaponController : MonoBehaviour
     [SerializeField] private Camera aimCamera;
     [SerializeField] private LayerMask hitLayers = ~0;
     [SerializeField] private bool enableKeyboardInput = true;
+    [SerializeField] private bool requireMatchInProgress = true;
 
     private float nextFireTime;
     private bool isReloading;
     private bool isEquipped = true;
+    private Transform ownerRoot;
 
     public int CurrentAmmo => currentAmmo;
     public int ReserveAmmo => reserveAmmo;
@@ -34,6 +36,11 @@ public class WeaponController : MonoBehaviour
         reserveAmmo > 0;
 
     public event Action<WeaponController> OnWeaponStateChanged;
+
+    private void Awake()
+    {
+        ownerRoot = transform.root;
+    }
 
     private void Update()
     {
@@ -48,6 +55,13 @@ public class WeaponController : MonoBehaviour
     {
         if (!isEquipped || isReloading)
             return;
+
+        if (requireMatchInProgress &&
+            MatchManager.Instance != null &&
+            MatchManager.Instance.State != MatchState.InProgress)
+        {
+            return;
+        }
 
         if (Time.time < nextFireTime)
             return;
@@ -68,13 +82,17 @@ public class WeaponController : MonoBehaviour
         currentAmmo--;
         OnWeaponStateChanged?.Invoke(this);
 
-        Ray ray = new Ray(
-            aimCamera.transform.position,
-            aimCamera.transform.forward
-        );
+        // En TPS, on décale l'origine du rayon devant la caméra pour éviter de toucher le joueur
+        float cameraOffset = Vector3.Distance(aimCamera.transform.position, ownerRoot.position);
+        Vector3 rayOrigin = aimCamera.transform.position + aimCamera.transform.forward * Mathf.Max(0.2f, cameraOffset * 0.5f);
+        Ray ray = new Ray(rayOrigin, aimCamera.transform.forward);
 
-        if (Physics.Raycast(ray, out RaycastHit hit, range, hitLayers))
+        if (Physics.Raycast(ray, out RaycastHit hit, range, hitLayers, QueryTriggerInteraction.Ignore))
         {
+            // Sécurité supplémentaire : ignorer ses propres colliders
+            if (ownerRoot != null && hit.collider.transform.IsChildOf(ownerRoot))
+                return;
+
             Debug.Log("Impact : " + hit.collider.name);
 
             IDamageable target = hit.collider.GetComponentInParent<IDamageable>();

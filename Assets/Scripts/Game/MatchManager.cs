@@ -30,6 +30,7 @@ public class MatchManager : MonoBehaviour
 
     public MatchState State => state;
     public int ParticipantCount => participants.Count;
+    public IReadOnlyList<HealthController> Participants => participants;
     public int AliveCount => CountAliveParticipants;
     public float CountdownRemaining { get; private set; }
     public HealthController Winner { get; private set; }
