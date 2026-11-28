@@ -15,6 +15,9 @@ public class MobileInputBridge : MonoBehaviour
     private GrenadeController grenadeController;
     private ParachuteController parachuteController;
     private PeekController peekController;
+    private ScopeController scopeController;
+    private SquadReviveController squadController;
+    private SahelVehicleController currentVehicle;
 
     private void Awake()
     {
@@ -24,6 +27,8 @@ public class MobileInputBridge : MonoBehaviour
         grenadeController = GetComponent<GrenadeController>();
         parachuteController = GetComponent<ParachuteController>();
         peekController = GetComponent<PeekController>();
+        scopeController = GetComponent<ScopeController>();
+        squadController = GetComponent<SquadReviveController>();
     }
 
     private void Start()
@@ -54,6 +59,8 @@ public class MobileInputBridge : MonoBehaviour
         BindButton(hud.transform, "Btn_Camera", OnCameraSwitchPressed);
         BindButton(hud.transform, "Btn_PeekLeft", OnPeekLeftPressed);
         BindButton(hud.transform, "Btn_PeekRight", OnPeekRightPressed);
+        BindButton(hud.transform, "Btn_Scope", OnScopePressed);
+        BindButton(hud.transform, "Btn_Vehicle", OnVehiclePressed);
     }
 
     private void BindButton(Transform root, string buttonName, UnityEngine.Events.UnityAction action)
@@ -90,6 +97,8 @@ public class MobileInputBridge : MonoBehaviour
             return;
         }
 
+        if (currentVehicle != null) { currentVehicle.SetDriveInput(move); return; }
+        if (squadController != null) squadController.TryReviveNearbyTeammate(Time.deltaTime);
         playerController.SetMoveInput(move);
         playerController.SetSprint(move.magnitude > 0.85f || Input.GetKey(KeyCode.LeftShift));
 
@@ -145,6 +154,8 @@ public class MobileInputBridge : MonoBehaviour
             medkitInventory.TryUseMedkit();
     }
 
+    public void OnScopePressed() { if (scopeController != null) scopeController.ToggleAim(); }
+    public void OnVehiclePressed() { if (currentVehicle != null) { currentVehicle.ExitVehicle(); currentVehicle = null; return; } foreach (var v in FindObjectsByType<SahelVehicleController>(FindObjectsSortMode.None)) { if (Vector3.Distance(transform.position, v.transform.position) <= 4.5f && v.TryEnterVehicle(playerController)) { currentVehicle = v; break; } } }
     public void OnPeekLeftPressed() { if (peekController != null) peekController.TogglePeekLeft(); }
     public void OnPeekRightPressed() { if (peekController != null) peekController.TogglePeekRight(); }
 

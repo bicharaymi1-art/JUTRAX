@@ -125,6 +125,9 @@ public class JutraxAutoSetup : EditorWindow
         if (player.GetComponent<MatchParticipant>() == null) player.AddComponent<MatchParticipant>();
         if (player.GetComponent<MobileInputBridge>() == null) player.AddComponent<MobileInputBridge>();
         if (player.GetComponent<PeekController>() == null) player.AddComponent<PeekController>();
+        if (player.GetComponent<ScopeController>() == null) player.AddComponent<ScopeController>();
+        if (player.GetComponent<ArmorSystem>() == null) player.AddComponent<ArmorSystem>();
+        if (player.GetComponent<SquadReviveController>() == null) player.AddComponent<SquadReviveController>();
 
         var roster = GetRoster();
         var animCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/JutraxCharacterAnimator.controller");
