@@ -82,7 +82,7 @@ public class MainMenuController : MonoBehaviour
             if (warningText != null) warningText.text = banMsg;
             return;
         }
-    {
+
         if (CharacterSelector.Instance != null && !CharacterSelector.Instance.IsCurrentCharacterUnlocked())
         {
             if (warningText != null)
