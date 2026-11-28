@@ -139,6 +139,7 @@ public class JutraxAutoSetup : EditorWindow
         if (player.GetComponent<GrenadeController>() == null) player.AddComponent<GrenadeController>();
         if (player.GetComponent<PickupInteractor>() == null) player.AddComponent<PickupInteractor>();
         if (player.GetComponent<MatchParticipant>() == null) player.AddComponent<MatchParticipant>();
+        if (player.GetComponent<MobileInputBridge>() == null) player.AddComponent<MobileInputBridge>();
 
         GameObject charPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Characters/Ch08_nonPBR.fbx");
         RuntimeAnimatorController animCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/JutraxCharacterAnimator.controller");
