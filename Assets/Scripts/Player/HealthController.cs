@@ -6,6 +6,7 @@ public class HealthController : MonoBehaviour, IDamageable
     [Header("Health Settings")]
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float currentHealth = 100f;
+    [SerializeField] private bool requireMatchInProgress = true;
 
     private bool isDead;
 
@@ -29,6 +30,13 @@ public class HealthController : MonoBehaviour, IDamageable
         if (isDead || damage <= 0f)
             return;
 
+        if (requireMatchInProgress &&
+            MatchManager.Instance != null &&
+            MatchManager.Instance.State != MatchState.InProgress)
+        {
+            return;
+        }
+
         currentHealth = Mathf.Max(0f, currentHealth - damage);
 
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
@@ -49,6 +57,13 @@ public class HealthController : MonoBehaviour, IDamageable
 
         currentHealth = Mathf.Min(maxHealth, currentHealth + amount);
 
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    public void ResetHealth()
+    {
+        isDead = false;
+        currentHealth = maxHealth;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
