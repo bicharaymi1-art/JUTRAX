@@ -30,7 +30,7 @@ public class NetworkSyncBridge : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -62,4 +62,11 @@ public class NetworkSyncBridge : MonoBehaviour
         mode = newMode;
         OnNetworkStatusChanged?.Invoke("Mode réseau : " + mode + " (" + serverRegion + ")");
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
 }

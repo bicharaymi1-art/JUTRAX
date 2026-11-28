@@ -1,0 +1,28 @@
+=== GUIDE DE MONTAGE JUTRAX (UNITY 6) ===
+
+1. IMPORT DES MODELES 3D (Dossier Assets/Models)
+- Glisse Ch08_nonPBR.fbx + les 4 animations Mixamo (Rifle Idle, Rifle Run, Jump Forward, Dying).
+- Sélectionne chaque fichier FBX > onglet Rig > Animation Type = Humanoid > Apply.
+- Sur les animations (Rifle Idle, Rifle Run) : onglet Animation > coche "Loop Time" > Apply.
+
+2. REGLAGE DE L'ANIMATOR MIXAMO (Assets/Animations/PlayerAnimator)
+Crée ces 6 paramètres exacts dans l'Animator Controller :
+- Speed (Float)
+- IsGrounded (Bool)
+- IsCrouching (Bool)
+- IsProne (Bool)
+- Jump (Trigger)
+- Die (Trigger)
+- IsDead (Bool)
+
+Transitions principales :
+- Rifle Idle -> Rifle Run : Speed > 0.1
+- Rifle Run -> Rifle Idle : Speed < 0.1
+- Any State -> Jump Forward : Condition Jump (Trigger)
+- Any State -> Dying : Condition Die (Trigger)
+
+3. ASSEMBLAGE DU JOUEUR (Scene Principale)
+- Crée un objet vide "Player" avec : CharacterController, PlayerController, HealthController, InventoryController, PickupInteractor, MatchParticipant.
+- Glisse Ch08_nonPBR en enfant de "Player" (Position Y = -1 si hauteur CharacterController = 2).
+- Assigne l'Animator de Ch08_nonPBR dans PlayerController et HealthController.
+- Assigne la Main Camera et "Player" dans CameraController.

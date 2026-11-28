@@ -18,7 +18,6 @@ public class WeaponController : MonoBehaviour
     [Header("Shooting")]
     [SerializeField] private Camera aimCamera;
     [SerializeField] private LayerMask hitLayers = ~0;
-    [SerializeField] private bool enableKeyboardInput = true;
     [SerializeField] private bool requireMatchInProgress = true;
 
     private float nextFireTime;
@@ -40,15 +39,6 @@ public class WeaponController : MonoBehaviour
     private void Awake()
     {
         ownerRoot = transform.root;
-    }
-
-    private void Update()
-    {
-        if (!isEquipped || isReloading)
-            return;
-
-        if (enableKeyboardInput && Input.GetButton("Fire1"))
-            TryShoot();
     }
 
     public void TryShoot()

@@ -27,7 +27,7 @@ public class PlayerProfileManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -98,4 +98,11 @@ public class PlayerProfileManager : MonoBehaviour
             Debug.Log("JUTRAX : Niveau supérieur atteint ! Niveau " + profileData.level);
         }
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
 }

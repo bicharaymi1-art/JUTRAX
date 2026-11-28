@@ -17,7 +17,7 @@ public class MinimapController : MonoBehaviour
     private void Start()
     {
         if (safeZone == null)
-            safeZone = FindObjectOfType<SafeZoneController>();
+            safeZone = FindFirstObjectByType<SafeZoneController>();
     }
 
     private void Update()

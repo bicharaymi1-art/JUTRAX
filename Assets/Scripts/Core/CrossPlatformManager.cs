@@ -31,12 +31,11 @@ public class CrossPlatformManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
         Instance = this;
-        DontDestroyOnLoad(gameObject);
         DetectPlatform();
     }
 
@@ -137,4 +136,11 @@ public class CrossPlatformManager : MonoBehaviour
             Cursor.visible = locked;
         }
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
 }

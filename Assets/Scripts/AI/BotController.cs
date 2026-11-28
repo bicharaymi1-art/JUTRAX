@@ -2,7 +2,6 @@ using UnityEngine;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(HealthController))]
-[RequireComponent(typeof(MatchParticipant))]
 public class BotController : MonoBehaviour
 {
     [Header("Movement")]
@@ -18,6 +17,12 @@ public class BotController : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float accuracy = 0.55f;
     [SerializeField] private LayerMask lineOfSightMask = ~0;
 
+    [Header("Mixamo Animator (Optionnel)")]
+    [SerializeField] private Animator animator;
+
+    private static readonly int SpeedHash = Animator.StringToHash("Speed");
+    private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
+
     private CharacterController controller;
     private HealthController health;
     private SafeZoneController safeZone;
@@ -28,12 +33,17 @@ public class BotController : MonoBehaviour
     private float nextWanderTime;
     private float nextFireTime;
     private float nextTargetScanTime;
+    private bool isMovingThisFrame;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         health = GetComponent<HealthController>();
-        safeZone = FindObjectOfType<SafeZoneController>();
+        safeZone = FindFirstObjectByType<SafeZoneController>();
+
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
         PickNewWanderPoint();
     }
 
@@ -42,11 +52,13 @@ public class BotController : MonoBehaviour
         if (health == null || health.IsDead)
             return;
 
+        isMovingThisFrame = false;
         ApplyGravity();
 
         if (MatchManager.Instance != null &&
             MatchManager.Instance.State != MatchState.InProgress)
         {
+            UpdateAnimator();
             return;
         }
 
@@ -59,17 +71,25 @@ public class BotController : MonoBehaviour
         if (IsOutsideSafeZone())
         {
             MoveTowards(safeZone.SafeCenter, moveSpeed);
+            UpdateAnimator();
             return;
         }
 
         if (currentTarget != null && !currentTarget.IsDead)
-        {
             EngageTarget();
-        }
         else
-        {
             Wander();
-        }
+
+        UpdateAnimator();
+    }
+
+    private void UpdateAnimator()
+    {
+        if (animator == null)
+            return;
+
+        animator.SetFloat(SpeedHash, isMovingThisFrame ? 1f : 0f, 0.1f, Time.deltaTime);
+        animator.SetBool(IsGroundedHash, controller.isGrounded);
     }
 
     private bool IsOutsideSafeZone()
@@ -138,9 +158,7 @@ public class BotController : MonoBehaviour
         if (Physics.Raycast(eyePos, dir, out RaycastHit hit, detectionRange, lineOfSightMask, QueryTriggerInteraction.Ignore))
         {
             if (hit.collider.transform.IsChildOf(currentTarget.transform) && Random.value <= accuracy)
-            {
                 currentTarget.TakeDamage(damagePerShot);
-            }
         }
     }
 
@@ -168,6 +186,7 @@ public class BotController : MonoBehaviour
         if (dir.sqrMagnitude < 0.01f)
             return;
 
+        isMovingThisFrame = true;
         RotateTowards(dir);
         controller.Move(dir.normalized * speed * Time.deltaTime);
     }

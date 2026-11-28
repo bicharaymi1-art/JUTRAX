@@ -20,7 +20,7 @@ public class GraphicsQualityManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -84,4 +84,11 @@ public class GraphicsQualityManager : MonoBehaviour
         if (index >= 0 && index <= 2)
             ApplyProfile((AndroidGraphicsProfile)index);
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
 }

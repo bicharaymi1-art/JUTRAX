@@ -26,11 +26,7 @@ public static class JutraxSceneBuilder
         systems.AddComponent<MatchManager>();
         SafeZoneController safeZone = systems.AddComponent<SafeZoneController>();
         systems.AddComponent<SafeZoneVisual>();
-        systems.AddComponent<GraphicsQualityManager>();
-        systems.AddComponent<PlayerProfileManager>();
-        systems.AddComponent<AudioManager>();
         systems.AddComponent<LootSpawner>();
-        systems.AddComponent<NetworkSyncBridge>();
         CrossPlatformManager crossPlatform = systems.AddComponent<CrossPlatformManager>();
 
         // 3. Joueur principal

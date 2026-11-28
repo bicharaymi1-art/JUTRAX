@@ -8,7 +8,14 @@ public class HealthController : MonoBehaviour, IDamageable
     [SerializeField] private float currentHealth = 100f;
     [SerializeField] private bool requireMatchInProgress = true;
 
+    [Header("Mixamo Animator (Optionnel)")]
+    [SerializeField] private Animator animator;
+
+    private static readonly int DieHash = Animator.StringToHash("Die");
+    private static readonly int IsDeadHash = Animator.StringToHash("IsDead");
+
     private bool isDead;
+    private PlayerController playerController;
 
     public float MaxHealth => maxHealth;
     public float CurrentHealth => currentHealth;
@@ -19,6 +26,11 @@ public class HealthController : MonoBehaviour, IDamageable
 
     private void Awake()
     {
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
+        playerController = GetComponent<PlayerController>();
+
         maxHealth = Mathf.Max(1f, maxHealth);
         currentHealth = Mathf.Clamp(currentHealth, 0f, maxHealth);
 
@@ -64,6 +76,13 @@ public class HealthController : MonoBehaviour, IDamageable
     {
         isDead = false;
         currentHealth = maxHealth;
+
+        if (playerController != null)
+            playerController.enabled = true;
+
+        if (animator != null)
+            animator.SetBool(IsDeadHash, false);
+
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
@@ -73,6 +92,15 @@ public class HealthController : MonoBehaviour, IDamageable
             return;
 
         isDead = true;
+
+        if (playerController != null)
+            playerController.enabled = false;
+
+        if (animator != null)
+        {
+            animator.SetBool(IsDeadHash, true);
+            animator.SetTrigger(DieHash);
+        }
 
         Debug.Log(gameObject.name + " est éliminé.");
 

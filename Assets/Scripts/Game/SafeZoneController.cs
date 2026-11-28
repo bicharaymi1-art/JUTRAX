@@ -208,6 +208,10 @@ public class SafeZoneController : MonoBehaviour
 
     private void ApplyZoneDamage(float deltaTime)
     {
+        if (matchManager == null ||
+            matchManager.State != MatchState.InProgress)
+            return;
+
         damageTimer += deltaTime;
 
         if (damageTimer < damageInterval)
@@ -216,8 +220,17 @@ public class SafeZoneController : MonoBehaviour
         float damage = damagePerSecond * damageTimer;
         damageTimer = 0f;
 
-        foreach (HealthController participant in participants)
+        // Copie de sécurité : StopZone peut vider la liste
+        // pendant l'élimination d'un participant.
+        HealthController[] snapshot = participants.ToArray();
+
+        foreach (HealthController participant in snapshot)
         {
+            // Le match peut se terminer pendant l'application des dégâts.
+            if (matchManager == null ||
+                matchManager.State != MatchState.InProgress)
+                break;
+
             if (participant == null || participant.IsDead)
                 continue;
 

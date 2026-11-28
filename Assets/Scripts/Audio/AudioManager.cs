@@ -21,7 +21,7 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            Destroy(gameObject);
+            Destroy(this);
             return;
         }
 
@@ -80,4 +80,11 @@ public class AudioManager : MonoBehaviour
     public void PlayGunshot(Vector3 position) => PlayClipAtPosition(gunshotClip, position, 0.9f);
     public void PlayReload(Vector3 position) => PlayClipAtPosition(reloadClip, position, 0.75f);
     public void PlayHitMarker(Vector3 position) => PlayClipAtPosition(hitMarkerClip, position, 1f);
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
+
 }

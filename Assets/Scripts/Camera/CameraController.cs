@@ -10,7 +10,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] private Vector3 fpsOffset = new Vector3(0f, 1.65f, 0.05f);
     [SerializeField] private Vector3 tpsOffset = new Vector3(0f, 1.7f, -4f);
 
-    [Header("Collision Settings (Section 3)")]
+    [Header("Collision Settings")]
     [SerializeField] private LayerMask collisionLayers = ~0;
     [SerializeField] private float collisionRadius = 0.2f;
     [SerializeField] private float minWallDistance = 0.3f;
@@ -89,7 +89,7 @@ public class CameraController : MonoBehaviour
 
     private void UpdateCameraPosition()
     {
-        Vector3 pivotPosition = player.position + Vector3.up * fpsOffset.y;
+        Vector3 pivotPosition = player.position + Vector3.up * tpsOffset.y;
 
         if (isFirstPerson)
         {
@@ -102,8 +102,7 @@ public class CameraController : MonoBehaviour
             return;
         }
 
-        // Mode TPS avec détection d'obstacles (empêche de voir à travers les murs)
-        Vector3 desiredPosition = player.position + cameraTransform.rotation * new Vector3(tpsOffset.x, 0f, tpsOffset.z);
+        Vector3 desiredPosition = pivotPosition + cameraTransform.rotation * new Vector3(tpsOffset.x, 0f, tpsOffset.z);
         Vector3 direction = desiredPosition - pivotPosition;
         float distance = direction.magnitude;
 
@@ -118,8 +117,11 @@ public class CameraController : MonoBehaviour
                 collisionLayers,
                 QueryTriggerInteraction.Ignore))
             {
-                float safeDistance = Mathf.Max(minWallDistance, hit.distance - collisionRadius);
-                desiredPosition = pivotPosition + direction.normalized * safeDistance;
+                if (!hit.transform.IsChildOf(player) && hit.transform != player)
+                {
+                    float safeDistance = Mathf.Max(minWallDistance, hit.distance - collisionRadius);
+                    desiredPosition = pivotPosition + direction.normalized * safeDistance;
+                }
             }
         }
 
@@ -130,33 +132,10 @@ public class CameraController : MonoBehaviour
         );
     }
 
-    public void SetLookInput(Vector2 input)
-    {
-        lookInput = Vector2.ClampMagnitude(input, 1f);
-    }
-
-    public void StopLookInput()
-    {
-        lookInput = Vector2.zero;
-    }
-
-    public void AddLookDelta(Vector2 delta)
-    {
-        lookDelta += delta;
-    }
-
-    public void SwitchCamera()
-    {
-        switchRequested = true;
-    }
-
-    public void SetFirstPerson(bool active)
-    {
-        isFirstPerson = active;
-    }
-
-    public bool IsFirstPerson()
-    {
-        return isFirstPerson;
-    }
+    public void SetLookInput(Vector2 input) => lookInput = Vector2.ClampMagnitude(input, 1f);
+    public void StopLookInput() => lookInput = Vector2.zero;
+    public void AddLookDelta(Vector2 delta) => lookDelta += delta;
+    public void SwitchCamera() => switchRequested = true;
+    public void SetFirstPerson(bool active) => isFirstPerson = active;
+    public bool IsFirstPerson() => isFirstPerson;
 }

@@ -10,45 +10,53 @@ public class PlayerVisualController : MonoBehaviour
     [Header("Camera")]
     [SerializeField] private CameraController cameraController;
 
+    private bool? lastFirstPersonState;
+
     private void Start()
     {
         if (cameraController == null)
         {
-            Debug.LogError(
-                "PlayerVisualController: CameraController manquant."
-            );
+            Debug.LogError("PlayerVisualController: CameraController manquant.");
             enabled = false;
             return;
         }
 
-        if (playerBody == null || fpsArms == null || fpsWeapon == null)
+        if (playerBody == null)
         {
-            Debug.LogError(
-                "PlayerVisualController: références visuelles manquantes."
-            );
+            Debug.LogError("PlayerVisualController: playerBody manquant.");
             enabled = false;
             return;
         }
 
-        UpdateVisuals();
+        UpdateVisuals(force: true);
     }
 
     private void LateUpdate()
     {
-        UpdateVisuals();
+        UpdateVisuals(force: false);
     }
 
-    private void UpdateVisuals()
+    private void UpdateVisuals(bool force)
     {
         bool firstPerson = cameraController.IsFirstPerson();
 
-        playerBody.SetActive(!firstPerson);
-        fpsArms.SetActive(firstPerson);
-        fpsWeapon.SetActive(firstPerson);
+        if (!force && lastFirstPersonState.HasValue && lastFirstPersonState.Value == firstPerson)
+            return;
+
+        lastFirstPersonState = firstPerson;
+
+        if (playerBody != null)
+            playerBody.SetActive(!firstPerson);
+
+        if (fpsArms != null)
+            fpsArms.SetActive(firstPerson);
+
+        if (fpsWeapon != null)
+            fpsWeapon.SetActive(firstPerson);
     }
 
     public void RefreshVisuals()
     {
-        UpdateVisuals();
+        UpdateVisuals(force: true);
     }
 }
