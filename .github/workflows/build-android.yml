@@ -1,0 +1,40 @@
+name: Build JUTRAX Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  buildAndroid:
+    name: Compiler APK Android (Unity 6)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot JUTRAX
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Assembler la scene et le HUD automatiquement
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: 6000.0.23f1
+          customParameters: -executeMethod JutraxAutoSetup.BuildEverything
+          androidExportType: androidPackage
+
+      - name: Publier le fichier APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JUTRAX-Android-APK
+          path: build/Android/*.apk
