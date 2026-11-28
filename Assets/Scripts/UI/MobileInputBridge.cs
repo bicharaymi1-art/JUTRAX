@@ -14,6 +14,7 @@ public class MobileInputBridge : MonoBehaviour
     private MedkitInventory medkitInventory;
     private GrenadeController grenadeController;
     private ParachuteController parachuteController;
+    private PeekController peekController;
 
     private void Awake()
     {
@@ -22,6 +23,7 @@ public class MobileInputBridge : MonoBehaviour
         medkitInventory = GetComponent<MedkitInventory>();
         grenadeController = GetComponent<GrenadeController>();
         parachuteController = GetComponent<ParachuteController>();
+        peekController = GetComponent<PeekController>();
     }
 
     private void Start()
@@ -50,6 +52,8 @@ public class MobileInputBridge : MonoBehaviour
         BindButton(hud.transform, "Btn_Grenade", OnGrenadePressed);
         BindButton(hud.transform, "Btn_Medkit", OnMedkitPressed);
         BindButton(hud.transform, "Btn_Camera", OnCameraSwitchPressed);
+        BindButton(hud.transform, "Btn_PeekLeft", OnPeekLeftPressed);
+        BindButton(hud.transform, "Btn_PeekRight", OnPeekRightPressed);
     }
 
     private void BindButton(Transform root, string buttonName, UnityEngine.Events.UnityAction action)
@@ -140,6 +144,9 @@ public class MobileInputBridge : MonoBehaviour
         if (medkitInventory != null)
             medkitInventory.TryUseMedkit();
     }
+
+    public void OnPeekLeftPressed() { if (peekController != null) peekController.TogglePeekLeft(); }
+    public void OnPeekRightPressed() { if (peekController != null) peekController.TogglePeekRight(); }
 
     public void OnCameraSwitchPressed()
     {

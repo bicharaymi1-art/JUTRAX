@@ -16,6 +16,8 @@ public class JutraxMobileUISetup : EditorWindow
         ConfigureSpriteImport("Assets/Sprites/UI/icon_jump.png");
         ConfigureSpriteImport("Assets/Sprites/UI/icon_crouch.png");
         ConfigureSpriteImport("Assets/Sprites/UI/icon_camera.png");
+        ConfigureSpriteImport("Assets/Sprites/UI/icon_peek_left.png");
+        ConfigureSpriteImport("Assets/Sprites/UI/icon_peek_right.png");
 
         if (FindFirstObjectByType<EventSystem>() == null)
         {
@@ -51,6 +53,8 @@ public class JutraxMobileUISetup : EditorWindow
         CreateActionButton(canvasObj.transform, "Btn_Crouch", "", new Vector2(1f, 0f), new Vector2(-410f, 300f), new Vector2(110f, 110f), new Color(0.3f, 0.3f, 0.3f, 0.8f), "Assets/Sprites/UI/icon_crouch.png");
         CreateActionButton(canvasObj.transform, "Btn_Grenade", "", new Vector2(1f, 0f), new Vector2(-220f, 410f), new Vector2(110f, 110f), new Color(0.9f, 0.5f, 0.1f, 0.85f), "Assets/Sprites/UI/icon_grenade.png");
         CreateActionButton(canvasObj.transform, "Btn_Medkit", "", new Vector2(0f, 0f), new Vector2(420f, 150f), new Vector2(110f, 110f), new Color(0.2f, 0.8f, 0.3f, 0.85f), "Assets/Sprites/UI/icon_medkit.png");
+        CreateActionButton(canvasObj.transform, "Btn_PeekLeft", "", new Vector2(0f, 1f), new Vector2(120f, -240f), new Vector2(105f, 105f), new Color(0.2f, 0.2f, 0.2f, 0.75f), "Assets/Sprites/UI/icon_peek_left.png");
+        CreateActionButton(canvasObj.transform, "Btn_PeekRight", "", new Vector2(0f, 1f), new Vector2(245f, -240f), new Vector2(105f, 105f), new Color(0.2f, 0.2f, 0.2f, 0.75f), "Assets/Sprites/UI/icon_peek_right.png");
         CreateActionButton(canvasObj.transform, "Btn_Camera", "FPS/TPS", new Vector2(1f, 1f), new Vector2(-130f, -90f), new Vector2(140f, 70f), new Color(0.15f, 0.15f, 0.15f, 0.8f), "Assets/Sprites/UI/icon_camera.png");
 
         CreateUIPanel(canvasObj.transform, "Crosshair", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 48f), Color.white, "Assets/Sprites/UI/icon_crosshair.png");

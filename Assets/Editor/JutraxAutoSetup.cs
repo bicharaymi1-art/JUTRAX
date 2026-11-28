@@ -124,6 +124,7 @@ public class JutraxAutoSetup : EditorWindow
         if (player.GetComponent<PickupInteractor>() == null) player.AddComponent<PickupInteractor>();
         if (player.GetComponent<MatchParticipant>() == null) player.AddComponent<MatchParticipant>();
         if (player.GetComponent<MobileInputBridge>() == null) player.AddComponent<MobileInputBridge>();
+        if (player.GetComponent<PeekController>() == null) player.AddComponent<PeekController>();
 
         var roster = GetRoster();
         var animCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/JutraxCharacterAnimator.controller");
