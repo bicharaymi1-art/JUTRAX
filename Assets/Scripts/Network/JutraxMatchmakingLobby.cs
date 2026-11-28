@@ -7,9 +7,10 @@ public class JutraxMatchmakingLobby : MonoBehaviour
 {
     public static JutraxMatchmakingLobby Instance { get; private set; }
 
-    [Header("Matchmaking Settings")]
+    [Header("Dynamic Matchmaking Settings")]
     [SerializeField] private int targetTotalCombatants = 16;
-    [SerializeField] private float matchmakingWaitSeconds = 15f;
+    [SerializeField] private float matchmakingWaitSeconds = 45f; // 30s a 60s de regroupement joueurs
+    [SerializeField] private bool fillEmptySlotsWithBots = true;
     [SerializeField] private string arenaSceneName = "SAHEL_Main";
 
     private bool isSearching;
@@ -18,7 +19,8 @@ public class JutraxMatchmakingLobby : MonoBehaviour
 
     public bool IsSearching => isSearching;
     public int ConnectedHumanPlayers => connectedHumanPlayers;
-    public int BotsToFill => Mathf.Max(0, targetTotalCombatants - connectedHumanPlayers);
+    public int BotsToFill => fillEmptySlotsWithBots ? Mathf.Max(0, targetTotalCombatants - connectedHumanPlayers) : 0;
+    public int HumanPercentage => Mathf.RoundToInt((connectedHumanPlayers / (float)Mathf.Max(1, connectedHumanPlayers + BotsToFill)) * 100f);
     public string ActiveRoomCode => activeRoomCode;
 
     public event Action<string> OnMatchmakingStatus;
@@ -39,6 +41,12 @@ public class JutraxMatchmakingLobby : MonoBehaviour
         if (isSearching) return;
         activeRoomCode = "";
         StartCoroutine(MatchmakingRoutine());
+    }
+
+    public void RegisterIncomingHumanPlayer()
+    {
+        if (!isSearching) return;
+        connectedHumanPlayers = Mathf.Min(targetTotalCombatants, connectedHumanPlayers + 1);
     }
 
     public string CreatePrivateRoom()
@@ -79,16 +87,34 @@ public class JutraxMatchmakingLobby : MonoBehaviour
         if (NetworkSyncBridge.Instance != null && NetworkSyncBridge.Instance.Mode == NetworkMode.OfflineSoloWithBots)
             NetworkSyncBridge.Instance.SetNetworkMode(NetworkMode.Host);
 
-        float remaining = matchmakingWaitSeconds;
+        float remaining = Mathf.Clamp(matchmakingWaitSeconds, 30f, 60f);
         while (remaining > 0f)
         {
-            OnMatchmakingStatus?.Invoke("Recherche Sahel (" + connectedHumanPlayers + "/" + targetTotalCombatants + " joueurs) — " + Mathf.CeilToInt(remaining) + "s");
+            if (connectedHumanPlayers >= targetTotalCombatants)
+            {
+                OnMatchmakingStatus?.Invoke("Salon complet (100% Joueurs : " + connectedHumanPlayers + "/" + targetTotalCombatants + ") — Lancement !");
+                yield return new WaitForSeconds(1f);
+                LaunchMatch();
+                yield break;
+            }
+
+            OnMatchmakingStatus?.Invoke("Regroupement joueurs (" + connectedHumanPlayers + "/" + targetTotalCombatants + ") — " + Mathf.CeilToInt(remaining) + "s");
             yield return new WaitForSeconds(1f);
             remaining -= 1f;
         }
 
+        LaunchMatch();
+    }
+
+    private void LaunchMatch()
+    {
         isSearching = false;
-        OnMatchmakingStatus?.Invoke("Partie prete ! (" + connectedHumanPlayers + " joueur(s) + " + BotsToFill + " bots)");
+        int bots = BotsToFill;
+        string ratio = bots == 0
+            ? "100% Joueurs (" + connectedHumanPlayers + ")"
+            : connectedHumanPlayers + " Joueurs + " + bots + " Bots (" + HumanPercentage + "% Humains)";
+
+        OnMatchmakingStatus?.Invoke("Match lance : " + ratio);
         SceneManager.LoadScene(arenaSceneName);
     }
 }
