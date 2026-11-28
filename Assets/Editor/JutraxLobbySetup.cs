@@ -35,6 +35,8 @@ public class JutraxLobbySetup : EditorWindow
         LobbyCharacterPodium podium = podiumRoot.AddComponent<LobbyCharacterPodium>();
 
         new GameObject("AccountLinkManager").AddComponent<AccountLinkManager>();
+        new GameObject("MissionRewardManager").AddComponent<MissionRewardManager>();
+        new GameObject("FuturisticSeasonManager").AddComponent<FuturisticSeasonManager>();
         CharacterSelector selector = new GameObject("CharacterSelector").AddComponent<CharacterSelector>();
 
         List<GameObject> roster = new List<GameObject>();

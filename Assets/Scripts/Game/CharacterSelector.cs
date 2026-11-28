@@ -77,6 +77,8 @@ public class CharacterSelector : MonoBehaviour
 
     public void UnlockCharacter(int index)
     {
+        int price = GetCharacterPrice(index);
+        if (MissionRewardManager.Instance != null && !MissionRewardManager.Instance.TrySpendCoins(price)) return;
         PlayerPrefs.SetInt("JUTRAX_CharUnlocked_" + index, 1);
         PlayerPrefs.Save();
         OnCharacterChanged?.Invoke(selectedIndex, SelectedCharacterName);
