@@ -36,6 +36,7 @@ public class JutraxLobbySetup : EditorWindow
 
         if (FindFirstObjectByType<PlayerProfileManager>() == null) new GameObject("PlayerProfileManager").AddComponent<PlayerProfileManager>();
         new GameObject("AccountLinkManager").AddComponent<AccountLinkManager>();
+        new GameObject("JutraxFriendsManager").AddComponent<JutraxFriendsManager>();
         new GameObject("MissionRewardManager").AddComponent<MissionRewardManager>();
         new GameObject("FuturisticSeasonManager").AddComponent<FuturisticSeasonManager>();
         CharacterSelector selector = new GameObject("CharacterSelector").AddComponent<CharacterSelector>();
