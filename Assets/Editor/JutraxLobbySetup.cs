@@ -34,6 +34,7 @@ public class JutraxLobbySetup : EditorWindow
         podiumRoot.transform.position = new Vector3(0f, 0.1f, 0f);
         LobbyCharacterPodium podium = podiumRoot.AddComponent<LobbyCharacterPodium>();
 
+        if (FindFirstObjectByType<PlayerProfileManager>() == null) new GameObject("PlayerProfileManager").AddComponent<PlayerProfileManager>();
         new GameObject("AccountLinkManager").AddComponent<AccountLinkManager>();
         new GameObject("MissionRewardManager").AddComponent<MissionRewardManager>();
         new GameObject("FuturisticSeasonManager").AddComponent<FuturisticSeasonManager>();

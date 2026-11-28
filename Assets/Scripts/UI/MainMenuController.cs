@@ -34,7 +34,7 @@ public class MainMenuController : MonoBehaviour
         {
             PlayerProfileData data = PlayerProfileManager.Instance.Profile;
             if (playerNameText != null)
-                playerNameText.text = data.playerName + " | NIV. " + data.level + " (" + data.faction + ")";
+                playerNameText.text = data.playerName + " | NIV. " + data.level + " (" + data.faction + ") | ID: " + data.playerId;
 
             if (statsSummaryText != null)
                 statsSummaryText.text = "PARTIES : " + data.matchesPlayed + " | VICTOIRES : " + data.wins + " | KILLS : " + data.eliminations;

@@ -1,10 +1,12 @@
 using System;
 using System.IO;
+using System.Text;
 using UnityEngine;
 
 [Serializable]
 public class PlayerProfileData
 {
+    public string playerId = "";
     public string playerName = "Soldat_Sahel";
     public string faction = "Garde_du_Borkou";
     public int level = 1;
@@ -53,9 +55,30 @@ public class PlayerProfileManager : MonoBehaviour
                 profileData = new PlayerProfileData();
             }
         }
-        else
+
+        if (string.IsNullOrEmpty(profileData.playerId))
         {
+            profileData.playerId = GenerateUniqueId();
             SaveProfile();
+        }
+    }
+
+    private string GenerateUniqueId()
+    {
+        const string chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        StringBuilder sb = new StringBuilder("JTX-");
+        System.Random rng = new System.Random(Guid.NewGuid().GetHashCode());
+        for (int i = 0; i < 8; i++)
+            sb.Append(chars[rng.Next(chars.Length)]);
+        return sb.ToString();
+    }
+
+    public void CopyPlayerIdToClipboard()
+    {
+        if (profileData != null && !string.IsNullOrEmpty(profileData.playerId))
+        {
+            GUIUtility.systemCopyBuffer = profileData.playerId;
+            Debug.Log("JUTRAX : ID Joueur copié -> " + profileData.playerId);
         }
     }
 
@@ -104,5 +127,4 @@ public class PlayerProfileManager : MonoBehaviour
         if (Instance == this)
             Instance = null;
     }
-
 }
