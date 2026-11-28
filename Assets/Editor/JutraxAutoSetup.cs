@@ -155,6 +155,8 @@ public class JutraxAutoSetup : EditorWindow
     [MenuItem("JUTRAX/3. Creer Gestionnaires (Match + Audio + SafeZone)")]
     public static void SetupManagers()
     {
+        if (FindFirstObjectByType<NetworkSyncBridge>() == null) new GameObject("NetworkSyncBridge").AddComponent<NetworkSyncBridge>();
+        if (FindFirstObjectByType<JutraxMatchmakingLobby>() == null) new GameObject("JutraxMatchmakingLobby").AddComponent<JutraxMatchmakingLobby>();
         if (FindFirstObjectByType<MatchManager>() == null) new GameObject("MatchManager").AddComponent<MatchManager>();
         if (FindFirstObjectByType<AudioManager>() == null) new GameObject("AudioManager").AddComponent<AudioManager>();
         if (FindFirstObjectByType<SafeZoneController>() == null) new GameObject("SafeZoneController").AddComponent<SafeZoneController>();
