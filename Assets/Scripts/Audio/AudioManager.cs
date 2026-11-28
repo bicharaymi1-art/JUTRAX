@@ -43,7 +43,7 @@ public class AudioManager : MonoBehaviour
             child.transform.SetParent(transform);
             AudioSource src = child.AddComponent<AudioSource>();
             src.playOnAwake = false;
-            src.spatialBlend = 0.85f; // Son 3D immersif
+            src.spatialBlend = 0.85f;
             sfxPool[i] = src;
         }
     }
@@ -73,7 +73,7 @@ public class AudioManager : MonoBehaviour
         currentPoolIndex = (currentPoolIndex + 1) % sfxPool.Length;
 
         src.transform.position = position;
-        src.pitch = Random.Range(0.95f, 1.05f); // Variation naturelle réaliste
+        src.pitch = Random.Range(0.95f, 1.05f);
         src.PlayOneShot(clip, volume);
     }
 
