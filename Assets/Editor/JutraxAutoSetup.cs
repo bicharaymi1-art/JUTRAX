@@ -45,7 +45,7 @@ public class JutraxAutoSetup : EditorWindow
         ctrl.AddParameter("Die", AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("IsDead", AnimatorControllerParameterType.Bool);
 
-        AnimatorStateMachine sm = ctrl.layers.stateMachine;
+        AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
         AnimatorState idle = sm.AddState("Rifle_Idle");
         idle.motion = LoadClip("Assets/Models/Characters/Ch08_nonPBR@Rifle Idle.fbx");
         sm.defaultState = idle;
@@ -134,7 +134,7 @@ public class JutraxAutoSetup : EditorWindow
         var animCtrl = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animations/JutraxCharacterAnimator.controller");
         if (roster.Count > 0 && player.transform.Find("PlayerModel") == null)
         {
-            GameObject vis = (GameObject)PrefabUtility.InstantiatePrefab(roster);
+            GameObject vis = (GameObject)PrefabUtility.InstantiatePrefab(roster[0]);
             vis.name = "PlayerModel";
             vis.transform.SetParent(player.transform);
             vis.transform.localPosition = Vector3.zero;
