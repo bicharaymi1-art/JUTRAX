@@ -6,11 +6,12 @@ jobs:
     name: Générer fichier ULF
     runs-on: ubuntu-latest
     steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v4
+
       - name: Demander le fichier d'activation
         id: getManualLicenseFile
         uses: game-ci/unity-request-activation-file@v2
-        with:
-          unityVersion: 6000.0.23f1
 
       - name: Télécharger le fichier ALF
         uses: actions/upload-artifact@v4
