@@ -20,6 +20,7 @@ public class MobileLookJoystick : MonoBehaviour,
     private float handleRange = 0.8f;
 
     private Vector2 inputVector;
+    public Vector2 LookDirection => inputVector;
     private int activePointerId = -1;
 
     private void Awake()

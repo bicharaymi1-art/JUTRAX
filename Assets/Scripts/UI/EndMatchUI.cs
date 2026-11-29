@@ -37,7 +37,7 @@ public class EndMatchUI : MonoBehaviour
             playerHealth = player.GetComponent<HealthController>();
             playerKills = player.GetComponent<KillTracker>();
             playerSquad = player.GetComponent<SquadReviveController>();
-            if (playerHealth != null) playerHealth.OnDied += OnPlayerEliminated;
+            if (playerHealth != null) playerHealth.OnDeath += HandlePlayerDeath;
         }
 
         if (MatchManager.Instance != null)
@@ -46,7 +46,7 @@ public class EndMatchUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (playerHealth != null) playerHealth.OnDied -= OnPlayerEliminated;
+        if (playerHealth != null) playerHealth.OnDeath -= HandlePlayerDeath;
         if (MatchManager.Instance != null) MatchManager.Instance.OnWinnerDeclared -= OnWinnerDeclared;
     }
 
@@ -78,6 +78,11 @@ public class EndMatchUI : MonoBehaviour
         if (matchEnded) return;
         bool isPlayerWinner = winner != null && playerHealth != null && winner == playerHealth;
         if (isPlayerWinner) ShowEndScreen(true, 1);
+    }
+
+    private void HandlePlayerDeath(HealthController _)
+    {
+        OnPlayerEliminated();
     }
 
     private void OnPlayerEliminated()

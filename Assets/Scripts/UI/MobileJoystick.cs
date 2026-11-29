@@ -13,6 +13,7 @@ public class MobileJoystick : MonoBehaviour,
     [SerializeField, Range(0.1f, 1f)] private float handleRange = 0.8f;
 
     private Vector2 inputVector;
+    public Vector2 InputDirection => inputVector;
     private int activePointerId;
     private bool hasActivePointer;
 

@@ -74,7 +74,7 @@ public class MedkitInventory : MonoBehaviour
             currentMedkits--;
             healthController.Heal(healAmount);
             if (AudioManager.Instance != null) AudioManager.Instance.PlayHeal(transform.position);
-            if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayHeal();
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayHeal(transform.position);
             OnMedkitCountChanged?.Invoke(currentMedkits, maxMedkits);
         }
 

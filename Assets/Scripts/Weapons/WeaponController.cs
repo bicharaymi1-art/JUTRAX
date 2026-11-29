@@ -70,7 +70,6 @@ public class WeaponController : MonoBehaviour
 
         nextFireTime = Time.time + 1f / Mathf.Max(0.01f, fireRate);
         if (AudioManager.Instance != null) AudioManager.Instance.PlayGunshot(transform.position);
-        if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayShoot(transform.position);
         currentAmmo--;
         OnWeaponStateChanged?.Invoke(this);
 
@@ -113,7 +112,6 @@ public class WeaponController : MonoBehaviour
 
         Debug.Log("Rechargement en cours...");
         if (AudioManager.Instance != null) AudioManager.Instance.PlayReload(transform.position);
-        if (JutraxSoundEffects.Instance != null) JutraxSoundEffects.Instance.PlayReload();
         OnWeaponStateChanged?.Invoke(this);
 
         yield return new WaitForSeconds(reloadDuration);
