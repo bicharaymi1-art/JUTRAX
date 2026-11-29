@@ -4,6 +4,8 @@ using UnityEngine.SceneManagement;
 
 public class JutraxLobbyUI : MonoBehaviour
 {
+    public Text profileHeaderText;
+    public Text profileStatsText;
     public Text characterNameText;
     public Text lockStatusText;
     public GameObject unlockButtonObj;
@@ -45,6 +47,22 @@ public class JutraxLobbyUI : MonoBehaviour
 
     public void RefreshAllUI()
     {
+        int coins = MissionRewardManager.Instance != null ? MissionRewardManager.Instance.Coins : 200;
+        int lvl = PlayerProfileManager.Instance != null ? PlayerProfileManager.Instance.Profile.level : 1;
+
+        if (PlayerProfileManager.Instance != null)
+        {
+            var p = PlayerProfileManager.Instance.Profile;
+            if (profileHeaderText != null)
+                profileHeaderText.text = p.playerName + "  [" + p.playerId + "]\nFaction : " + p.faction + "  |  NIV. " + p.level + " (" + p.xp + " XP)";
+
+            if (profileStatsText != null)
+                profileStatsText.text = "Matchs : " + p.matchesPlayed + "  |  Victoires : " + p.wins + "  |  Eliminations : " + p.eliminations;
+        }
+
+        if (walletText != null)
+            walletText.text = "NIV. " + lvl + "  |  PIECES : " + coins;
+
         if (CharacterSelector.Instance != null)
         {
             if (characterNameText != null)
@@ -52,15 +70,10 @@ public class JutraxLobbyUI : MonoBehaviour
 
             bool unlocked = CharacterSelector.Instance.IsCurrentCharacterUnlocked();
             if (lockStatusText != null)
-                lockStatusText.text = unlocked ? "DISPONIBLE" : "VERROUILLE (" + CharacterSelector.Instance.GetCharacterPrice(CharacterSelector.Instance.SelectedIndex) + " PIECES)";
+                lockStatusText.text = unlocked ? "COMBATTANT PRET" : "VERROUILLE (" + CharacterSelector.Instance.GetCharacterPrice(CharacterSelector.Instance.SelectedIndex) + " PIECES)";
 
             if (unlockButtonObj != null)
                 unlockButtonObj.SetActive(!unlocked);
-        }
-
-        if (MissionRewardManager.Instance != null && walletText != null)
-        {
-            walletText.text = "NIVEAU " + MissionRewardManager.Instance.PlayerLevel + "  |  PIECES : " + MissionRewardManager.Instance.Coins;
         }
 
         if (FuturisticSeasonManager.Instance != null && seasonBannerText != null)
@@ -116,7 +129,7 @@ public class JutraxLobbyUI : MonoBehaviour
             else
             {
                 JutraxMatchmakingLobby.Instance.CancelMatchmaking();
-                if (playButtonText != null) playButtonText.text = "JOUER";
+                if (playButtonText != null) playButtonText.text = "JOUER (MATCHMAKING)";
                 if (matchmakingStatusText != null) matchmakingStatusText.text = "Pret pour le largage sur SAHEL";
             }
         }

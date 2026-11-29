@@ -138,7 +138,9 @@ public class JutraxCloudPreBuild : IPreprocessBuildWithReport
 
         // Titre & Portefeuille
         // Titre & Portefeuille
-        CreateText(canvasObj.transform, "Title", "JUTRAX", new Vector2(40, -30), new Vector2(0, 1), TextAnchor.UpperLeft, 54, new Color(1f, 0.82f, 0.2f));
+        CreateText(canvasObj.transform, "Title", "JUTRAX", new Vector2(40, -20), new Vector2(0, 1), TextAnchor.UpperLeft, 48, new Color(1f, 0.82f, 0.2f));
+        Text profHeader = CreateText(canvasObj.transform, "ProfileHeader", "Soldat_Sahel [JTX-00000000]\nFaction : Garde_du_Borkou | NIV. 1", new Vector2(40, -85), new Vector2(0, 1), TextAnchor.UpperLeft, 20, new Color(1f, 0.95f, 0.75f));
+        Text profStats = CreateText(canvasObj.transform, "ProfileStats", "Matchs : 0 | Victoires : 0 | Eliminations : 0", new Vector2(40, -145), new Vector2(0, 1), TextAnchor.UpperLeft, 18, new Color(0.8f, 0.9f, 1f));
         Text walletTxt = CreateText(canvasObj.transform, "Wallet", "NIVEAU 1  |  PIECES : 200", new Vector2(-40, -30), new Vector2(1, 1), TextAnchor.UpperRight, 28, Color.white);
         Text seasonTxt = CreateText(canvasObj.transform, "SeasonBanner", "SAISON 1 : L'EVEIL DU SAHEL", new Vector2(0, -35), new Vector2(0.5f, 1), TextAnchor.UpperCenter, 24, new Color(0.5f, 0.9f, 1f));
 
@@ -152,7 +154,7 @@ public class JutraxCloudPreBuild : IPreprocessBuildWithReport
         GameObject unlockBtn = CreateButton(canvasObj.transform, "Btn_Unlock", "DEBLOQUER (500)", new Vector2(0, 80), new Vector2(0.5f, 0), new Vector2(300, 65), new Color(0.9f, 0.55f, 0.1f, 0.95f), lobbyUI.OnUnlockCharacter);
 
         // Panneau Missions à gauche
-        CreateText(canvasObj.transform, "MissionsTitle", "MISSIONS DU JOUR :\n• Eliminer 3 ennemis (+250)\n• Survivre 1 match (+150)\n• Victoire Royale (+500)", new Vector2(40, -140), new Vector2(0, 1), TextAnchor.UpperLeft, 22, new Color(0.95f, 0.95f, 0.95f));
+        CreateText(canvasObj.transform, "MissionsTitle", "MISSIONS DU JOUR :\n• Eliminer 3 ennemis (+250)\n• Survivre 1 match (+150)\n• Victoire Royale (+500)", new Vector2(40, -210), new Vector2(0, 1), TextAnchor.UpperLeft, 22, new Color(0.95f, 0.95f, 0.95f));
         Text roomTxt = CreateText(canvasObj.transform, "RoomCode", "", new Vector2(40, 150), new Vector2(0, 0), TextAnchor.LowerLeft, 24, new Color(1f, 0.9f, 0.4f));
         CreateButton(canvasObj.transform, "Btn_Room", "SALON PRIVE", new Vector2(180, 80), new Vector2(0, 0), new Vector2(280, 70), new Color(0.2f, 0.45f, 0.8f, 0.9f), lobbyUI.OnCreatePrivateRoom);
 
@@ -162,6 +164,8 @@ public class JutraxCloudPreBuild : IPreprocessBuildWithReport
         CreateButton(canvasObj.transform, "Btn_Instant", "ENTRAINEMENT DIRECT", new Vector2(-210, 55), new Vector2(1, 0), new Vector2(340, 65), new Color(0.2f, 0.7f, 0.35f, 0.95f), lobbyUI.OnQuickLaunchArena);
 
         // Lier les références UI
+        lobbyUI.profileHeaderText = profHeader;
+        lobbyUI.profileStatsText = profStats;
         lobbyUI.characterNameText = charNameTxt;
         lobbyUI.lockStatusText = lockTxt;
         lobbyUI.unlockButtonObj = unlockBtn;

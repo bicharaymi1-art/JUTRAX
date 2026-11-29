@@ -43,6 +43,7 @@ public class JutraxMobileBootstrap : MonoBehaviour
 
         // Boutons d'action tactiles à droite
         WeaponController weapon = player.GetComponentInChildren<WeaponController>();
+        CreateActionButton(root, "Btn_BackLobby", "LOBBY", new Vector2(-110f, 650f), new Vector2(120f, 65f), new Color(0.15f, 0.15f, 0.15f, 0.75f), () => UnityEngine.SceneManagement.SceneManager.LoadScene("Lobby"));
         CreateActionButton(root, "Btn_Fire", "TIRER", new Vector2(-130f, 340f), new Vector2(140f, 140f), new Color(0.9f, 0.2f, 0.2f, 0.75f), () => { if (weapon != null) weapon.Fire(); });
         CreateActionButton(root, "Btn_Jump", "SAUT", new Vector2(-110f, 140f), new Vector2(105f, 105f), new Color(0.2f, 0.6f, 0.9f, 0.65f), () => player.Jump());
         CreateActionButton(root, "Btn_Crouch", "BAISSER", new Vector2(-240f, 120f), new Vector2(100f, 100f), new Color(0.3f, 0.3f, 0.3f, 0.65f), () => player.ToggleCrouch());
