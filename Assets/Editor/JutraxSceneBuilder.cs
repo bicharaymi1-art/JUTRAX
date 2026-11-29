@@ -78,7 +78,7 @@ public static class JutraxSceneBuilder
         vehicle.transform.localScale = new Vector3(2.2f, 1.4f, 4.2f);
         Rigidbody vehRb = vehicle.AddComponent<Rigidbody>();
         vehRb.mass = 1400f;
-        vehicle.AddComponent<SahelVehicleController>();
+        vehicle.AddComponent<SahelSahelVehicleController>();
 
         // 5. Bots IA d'entraînement (4 adversaires)
         for (int i = 0; i < 4; i++)
