@@ -17,6 +17,7 @@ public class JutraxMobileBootstrap : MonoBehaviour
     private void Start()
     {
         EnsureEventSystem();
+        if (FindFirstObjectByType<JutraxVisualEnhancer>() == null) gameObject.AddComponent<JutraxVisualEnhancer>();
         BuildTouchControlsIfMissing();
     }
 

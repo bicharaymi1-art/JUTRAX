@@ -19,6 +19,7 @@ public class JutraxLobbyUI : MonoBehaviour
     private void Awake()
     {
         EnsureWorkingEventSystem();
+        if (FindFirstObjectByType<JutraxVisualEnhancer>() == null) gameObject.AddComponent<JutraxVisualEnhancer>();
     }
 
     private void Start()
@@ -67,7 +68,7 @@ public class JutraxLobbyUI : MonoBehaviour
             JutraxMatchmakingLobby.Instance.OnMatchmakingStatus -= OnMatchmakingUpdated;
     }
 
-    private void OnCharacterUpdated(int index, string charName) => RefreshAllUI();
+    private void OnCharacterUpdated(int index, string charName) { RefreshAllUI(); var ve = FindFirstObjectByType<JutraxVisualEnhancer>(); if (ve != null) ve.StyleAllCharacters(); }
 
     private void OnMatchmakingUpdated(string status)
     {
