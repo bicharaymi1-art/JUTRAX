@@ -9,6 +9,8 @@ jobs:
   build:
     name: Build APK
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:6000.0.31f1-android-3
     steps:
       - name: Récupérer le code JUTRAX
         uses: actions/checkout@v4
@@ -23,16 +25,14 @@ jobs:
           restore-keys: |
             Library-JUTRAX-
 
-      - name: Compiler l'APK avec GameCI Unity Builder
-        uses: game-ci/unity-builder@v4
+      - name: Activer la licence Unity Personal et compiler l'APK
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          targetPlatform: Android
-          androidExportType: androidPackage
-          buildName: JUTRAX
+        run: |
+          mkdir -p build/Android
+          unity-editor -batchmode -nographics -quit -logFile -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD"
+          unity-editor -batchmode -nographics -quit -logFile -projectPath . -buildTarget Android -executeMethod JutraxAutoBuild.BuildAndroid || unity-editor -batchmode -nographics -quit -logFile -projectPath . -buildTarget Android -customBuildTarget Android -customBuildPath build/Android/JUTRAX.apk
 
       - name: Rendre l'APK téléchargeable
         uses: actions/upload-artifact@v4
