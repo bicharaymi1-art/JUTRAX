@@ -118,6 +118,7 @@ public static class JutraxSceneBuilder
         scaler.referenceResolution = new Vector2(1920, 1080);
         canvasObj.AddComponent<GraphicRaycaster>();
 
+        canvasObj.AddComponent<JutraxMobileBootstrap>();
         GameObject mobileControlsRoot = new GameObject("MobileTouchControls");
         mobileControlsRoot.transform.SetParent(canvasObj.transform, false);
 

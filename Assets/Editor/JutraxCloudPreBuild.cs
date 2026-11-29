@@ -33,7 +33,7 @@ public class JutraxCloudPreBuild : IPreprocessBuildWithReport
         if (!Directory.Exists(sceneDir))
             Directory.CreateDirectory(sceneDir);
 
-        if (!File.Exists(scenePath))
+        if (true)
         {
             Debug.Log("[JUTRAX Cloud] Generation automatique de l'arene SAHEL et du Roster...");
             JutraxSceneBuilder.BuildSahelArena();

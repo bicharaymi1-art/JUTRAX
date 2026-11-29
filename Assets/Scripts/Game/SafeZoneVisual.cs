@@ -18,7 +18,14 @@ public class SafeZoneVisual : MonoBehaviour
             GameObject cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             cyl.name = "SafeZone_Wall";
             cyl.transform.SetParent(transform);
-            Destroy(cyl.GetComponent<Collider>()); // Pas de collision physique, juste visuel
+            Destroy(cyl.GetComponent<Collider>());
+            Renderer rend = cyl.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                Material mat = new Material(Shader.Find("Sprites/Default"));
+                mat.color = new Color(0.1f, 0.7f, 1f, 0.15f);
+                rend.material = mat;
+            }
             zoneCylinder = cyl.transform;
         }
     }
