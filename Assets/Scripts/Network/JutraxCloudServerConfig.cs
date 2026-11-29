@@ -42,5 +42,5 @@ public class JutraxCloudServerConfig : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public string GetActiveRegion() => preferredRegions != null && preferredRegions.Length > 0 ? preferredRegions : "af-central-sahel";
+    public string GetActiveRegion() => preferredRegions != null && preferredRegions.Length > 0 ? preferredRegions[0] : "af-central-sahel";
 }
