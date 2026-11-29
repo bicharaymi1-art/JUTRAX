@@ -16,7 +16,25 @@ public class JutraxMobileBootstrap : MonoBehaviour
 
     private void Start()
     {
+        EnsureEventSystem();
         BuildTouchControlsIfMissing();
+    }
+
+    private void EnsureEventSystem()
+    {
+        var es = FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>();
+        if (es == null)
+        {
+            var go = new GameObject("EventSystem");
+            es = go.AddComponent<UnityEngine.EventSystems.EventSystem>();
+        }
+        var newMod = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+        if (newMod != null)
+        {
+            var oldMod = es.GetComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+            if (oldMod != null) Destroy(oldMod);
+            if (es.GetComponent(newMod) == null) es.gameObject.AddComponent(newMod);
+        }
     }
 
     private void BuildTouchControlsIfMissing()

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class JutraxLobbyUI : MonoBehaviour
 {
@@ -15,6 +16,11 @@ public class JutraxLobbyUI : MonoBehaviour
     public Text playButtonText;
     public Text roomCodeText;
 
+    private void Awake()
+    {
+        EnsureWorkingEventSystem();
+    }
+
     private void Start()
     {
         Screen.orientation = ScreenOrientation.LandscapeLeft;
@@ -26,6 +32,30 @@ public class JutraxLobbyUI : MonoBehaviour
             JutraxMatchmakingLobby.Instance.OnMatchmakingStatus += OnMatchmakingUpdated;
 
         RefreshAllUI();
+    }
+
+    private void EnsureWorkingEventSystem()
+    {
+        EventSystem es = FindFirstObjectByType<EventSystem>();
+        if (es == null)
+        {
+            GameObject go = new GameObject("EventSystem");
+            es = go.AddComponent<EventSystem>();
+        }
+
+        // Si le nouveau InputSystemUIInputModule est disponible dans Unity 6, on l'attache automatiquement
+        System.Type newInputModuleType = System.Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+        if (newInputModuleType != null)
+        {
+            StandaloneInputModule oldMod = es.GetComponent<StandaloneInputModule>();
+            if (oldMod != null) Destroy(oldMod);
+            if (es.GetComponent(newInputModuleType) == null)
+                es.gameObject.AddComponent(newInputModuleType);
+        }
+        else if (es.GetComponent<StandaloneInputModule>() == null)
+        {
+            es.gameObject.AddComponent<StandaloneInputModule>();
+        }
     }
 
     private void OnDestroy()
